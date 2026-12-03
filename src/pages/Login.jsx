@@ -11,6 +11,30 @@ export default function Login() {
   const [password, setPassword] = useState('');
   const [error,    setError]    = useState('');
   const [loading,  setLoading]  = useState(false);
+  // 'signin' or 'forgot': the reset request lives on the same card.
+  const [mode,     setMode]     = useState('signin');
+  const [notice,   setNotice]   = useState('');
+
+  async function handleForgot(e) {
+    e.preventDefault();
+    setError('');
+    setNotice('');
+    setLoading(true);
+    try {
+      const { message } = await api.post('/api/auth/password', { email });
+      setNotice(message);
+    } catch (err) {
+      setError(err.message);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  function switchMode(next) {
+    setMode(next);
+    setError('');
+    setNotice('');
+  }
 
   async function handleSubmit(e) {
     e.preventDefault();
@@ -100,12 +124,12 @@ export default function Login() {
 
         <div className="w-full max-w-sm">
           <div className="mb-8">
-            <h2 className="font-display text-[28px] font-semibold text-ink tracking-tight">Welcome back</h2>
-            <p className="text-gray-500 text-sm mt-1">Sign in to your coach account</p>
+            <h2 className="font-display text-[28px] font-semibold text-ink tracking-tight">{mode === 'forgot' ? 'Set a new password' : 'Welcome back'}</h2>
+            <p className="text-gray-500 text-sm mt-1">{mode === 'forgot' ? "We'll email you a link to choose one" : 'Sign in to your coach account'}</p>
           </div>
 
           <div className="card p-7 sm:p-8 shadow-lift">
-            <form onSubmit={handleSubmit} className="space-y-5">
+            <form onSubmit={mode === 'forgot' ? handleForgot : handleSubmit} className="space-y-5">
               {error && (
                 <div className="bg-crimson-50 border border-crimson-100 text-crimson-dark text-sm px-4 py-3 rounded-lg flex items-start gap-2">
                   <svg className="w-4 h-4 mt-0.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -124,14 +148,26 @@ export default function Login() {
                 />
               </div>
 
+              {notice && (
+                <div className="bg-emerald-50 border border-emerald-100 text-emerald-800 text-sm px-4 py-3 rounded-lg">{notice}</div>
+              )}
+
+              {mode === 'signin' && (
               <div>
-                <label className="label">Password</label>
+                <div className="flex items-center justify-between">
+                  <label className="label">Password</label>
+                  <button type="button" onClick={() => switchMode('forgot')}
+                    className="text-xs font-medium text-crimson hover:underline mb-1.5">
+                    Forgot password?
+                  </button>
+                </div>
                 <input
                   type="password" required
                   value={password} onChange={(e) => setPassword(e.target.value)}
                   className="input" placeholder="••••••••"
                 />
               </div>
+              )}
 
               <button
                 type="submit" disabled={loading}
@@ -143,15 +179,21 @@ export default function Login() {
                       <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"/>
                       <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"/>
                     </svg>
-                    Signing in…
+                    {mode === 'forgot' ? 'Sending…' : 'Signing in…'}
                   </span>
-                ) : 'Sign in'}
+                ) : mode === 'forgot' ? 'Email me a link' : 'Sign in'}
               </button>
+              {mode === 'forgot' && (
+                <button type="button" onClick={() => switchMode('signin')}
+                  className="w-full text-center text-sm text-ink-muted hover:text-ink">
+                  Back to sign in
+                </button>
+              )}
             </form>
           </div>
 
           <p className="text-center text-xs text-gray-400 mt-6">
-            Don't have an account? Ask an owner to invite you.
+            New coach? Your invite email has the link to set up your account. If it expired, use Forgot password with the same email.
           </p>
         </div>
       </div>

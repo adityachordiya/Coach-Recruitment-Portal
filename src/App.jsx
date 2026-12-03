@@ -7,6 +7,7 @@ import SetupPassword from './pages/SetupPassword';
 import Dashboard from './pages/Dashboard';
 import Admin from './pages/Admin';
 import Resources from './pages/Resources';
+import RecruitPage from './pages/RecruitPage';
 
 export default function App() {
   return (
@@ -15,6 +16,8 @@ export default function App() {
         <Routes>
           <Route path="/login"          element={<Login />} />
           <Route path="/setup-password" element={<SetupPassword />} />
+          {/* Public: a coach's recruit page for families. No sign-in. */}
+          <Route path="/r/:code"        element={<RecruitPage />} />
           <Route
             path="/dashboard"
             element={

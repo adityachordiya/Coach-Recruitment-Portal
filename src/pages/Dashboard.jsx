@@ -5,6 +5,7 @@ import StatusBadge from '../components/StatusBadge';
 import { useAuth } from '../lib/AuthContext';
 import { api } from '../lib/api';
 import Icon from '../components/Icon';
+import { SEASON, STORE_URL, CALENDLY_URL, seasonEnrollments, nextKeyDate, tierStatus, recruitPageUrl } from '../config/season';
 
 const CONTACT_METHODS = ['Instagram DM', 'Text', 'Phone Call', 'Email', 'In Person'];
 const STATUSES        = ['Reached Out', 'No Response', 'Interested', 'Connected with Ascend Admin', 'Enrolled', 'Not Interested'];
@@ -17,7 +18,10 @@ const EMPTY_FORM = {
   parent_name: '', parent_email: '', parent_phone: '',
 };
 
-const CAMP_DATE = new Date('2027-07-11T09:00:00');
+// The countdown in the greeting band runs to the next key date of the season
+// (src/config/season.js).
+const NEXT_DATE = nextKeyDate();
+const CAMP_DATE = NEXT_DATE ? new Date(`${NEXT_DATE.date}T09:00:00`) : null;
 
 const BADGES = [
   // Outreach volume
@@ -79,23 +83,24 @@ const FOLLOW_UP_RULES = {
   'No Response':                 { after: 7, priority: 3, say: (n, d) => `${n} hasn't replied in ${d} days. One more friendly nudge?` },
 };
 
-const STORE_URL = 'https://www.ascendspeech.org/ascend-store';
-const CALENDLY_URL = 'https://calendly.com/ascend-info/info-call';
 
 // Ready-to-send messages for the share kit. Each leads with what the family
 // gets (the $50), not what the coach earns.
 function shareTemplates(user) {
   const me = `${user?.first_name ?? ''} ${user?.last_name ?? ''}`.trim();
   const code = user?.referral_code ?? '';
+  // The recruit page carries the code, the camps and a "have Ascend reach
+  // out" form, so it's the link to share; the store link stays as a fallback.
+  const page = recruitPageUrl(code) || STORE_URL;
   return [
     { id: 'dm', label: 'Instagram DM', icon: 'send', text:
-      `Hey! I'm coaching at Ascend this summer, the Congress camp I'd recommend to anyone serious about debate. If you're thinking about camp, my code ${code} saves your family $50: ${STORE_URL}\n\nHappy to answer anything!` },
+      `Hey! I'm coaching at Ascend this summer, the Congress camp I'd recommend to anyone serious about debate. If you're thinking about camp, my code ${code} saves your family $50. Everything's here: ${page}\n\nHappy to answer anything!` },
     { id: 'text', label: 'Text to a parent', icon: 'phone', text:
-      `Hi, this is ${me}. I coach Congressional Debate at Ascend Speech & Debate. I think your student would get a lot out of our summer camp, and the code ${code} saves your family $50 when you register: ${STORE_URL}\n\nGlad to answer any questions.` },
+      `Hi, this is ${me}. I coach Congressional Debate at Ascend Speech & Debate. I think your student would get a lot out of our summer camp, and the code ${code} saves your family $50 when you register. Camp details, and a way to ask Ascend questions directly: ${page}\n\nGlad to answer any questions.` },
     { id: 'handoff', label: 'Hand-off: book a call with Ascend', icon: 'calendar', text:
       `So glad you're interested! The easiest next step is a quick call with the Ascend team. They can answer questions about labs, travel, financial aid, anything. Pick a time here: ${CALENDLY_URL}\n\nWhen you register, use my code ${code} for $50 off.` },
     { id: 'email', label: 'Email to a parent', icon: 'mail', subject: 'Ascend Speech & Debate this summer', text:
-      `Hi,\n\nI'm ${me}, a coach at Ascend Speech & Debate. Ascend is the largest Congressional Debate camp in the country, and every TOC Congress champion this decade has been part of the program.\n\nIf your student is thinking about camp this summer, my code ${code} saves your family $50 at registration: ${STORE_URL}\n\nI'm happy to answer any questions, just reply here.\n\n${me}\nAscend Speech & Debate` },
+      `Hi,\n\nI'm ${me}, a coach at Ascend Speech & Debate. Ascend is the largest Congressional Debate camp in the country, and every TOC Congress champion this decade has been part of the program.\n\nIf your student is thinking about camp this summer, my code ${code} saves your family $50 at registration. Camp details, and a form to have Ascend reach out: ${page}\n\nI'm happy to answer any questions, just reply here.\n\n${me}\nAscend Speech & Debate` },
   ];
 }
 
@@ -290,6 +295,7 @@ export default function Dashboard() {
   const [countdown, setCountdown] = useState(null);
   useEffect(() => {
     function tick() {
+      if (!CAMP_DATE) { setCountdown(null); return; }
       const diff = CAMP_DATE - Date.now();
       if (diff <= 0) { setCountdown(null); return; }
       setCountdown({
@@ -414,7 +420,7 @@ export default function Dashboard() {
     if (!confirmDelete) return;
     setDeleting(true);
     try {
-      await api.delete(`/api/coach/outreach/prospect/${confirmDelete.prospect_id}`);
+      await api.delete(`/api/coach/outreach/${confirmDelete.prospect_id}`);
       setOutreach((prev) => prev.filter((e) => e.prospect_id !== confirmDelete.prospect_id));
       setConfirmDelete(null);
       setExpandedId(null);
@@ -501,6 +507,15 @@ export default function Dashboard() {
       setCopied(true);
       markShared();
       setTimeout(() => setCopied(false), 2000);
+    });
+  }
+
+  const [pageCopied, setPageCopied] = useState(false);
+  function copyRecruitPage() {
+    navigator.clipboard.writeText(recruitPageUrl(user?.referral_code)).then(() => {
+      setPageCopied(true);
+      markShared();
+      setTimeout(() => setPageCopied(false), 2000);
     });
   }
 
@@ -632,6 +647,7 @@ export default function Dashboard() {
 
   const weeklyStreak = useMemo(() => calculateWeeklyStreak(outreach), [outreach]);
   const enrolled     = referrals?.total ?? 0;
+  const playbookRead = typeof window !== 'undefined' && !!localStorage.getItem('playbook_opened');
   const earned       = referrals?.earned_dollars ?? 0;
   const owed         = referrals?.balance_dollars ?? 0;
   const paid         = Math.max(0, earned - owed);
@@ -649,12 +665,19 @@ export default function Dashboard() {
   const hasFollowUp = allProspects.some((p) => p.interactions.length > 1);
   const gettingStarted = [
     { label: 'Account set up',   done: true },
-    { label: 'Code ready',       done: true },
-    { label: 'Share your code',  done: hasShared || enrolled > 0, action: () => setShareOpen(true) },
+    { label: 'Code and page ready', done: true },
+    { label: 'Read the playbook', done: playbookRead, action: () => { window.location.href = '/resources'; } },
+    { label: 'Share your page',  done: hasShared || enrolled > 0, action: () => setShareOpen(true) },
     { label: 'Log 3 prospects',  done: prospectCount >= 3, action: openAddProspect },
     { label: 'Log a follow-up',  done: hasFollowUp },
   ];
   const startedDone = gettingStarted.filter((g) => g.done).length;
+
+  // The season deal (src/config/season.js): enrollments since the season
+  // started, the goal, and the bonus tiers.
+  const seasonCount = seasonEnrollments(referrals?.referrals);
+  const { tiers, reached: tierReached, next: tierNext } = tierStatus(seasonCount);
+  const hasSeasonDeal = SEASON.target != null || tiers.length > 0;
 
   const nextMilestone = MILESTONES.find((m) => m > enrolled);
 
@@ -827,7 +850,7 @@ export default function Dashboard() {
         </div>
         {countdown && (
           <div className="relative border-t border-white/10 px-5 sm:px-8 py-3 flex flex-wrap items-center justify-between gap-2 text-sm">
-            <span className="text-white/60 inline-flex items-center gap-2"><Icon name="calendar" className="w-4 h-4" />Ascend California 2027 · July 11–25 · University of the Pacific</span>
+            <span className="text-white/60 inline-flex items-center gap-2"><Icon name="calendar" className="w-4 h-4" />{NEXT_DATE.label} · {new Date(`${NEXT_DATE.date}T12:00:00`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}</span>
             <span className="num text-white font-semibold">{countdown.days} days to go</span>
           </div>
         )}
@@ -845,7 +868,7 @@ export default function Dashboard() {
               <div className="h-full bg-crimson rounded-full transition-all duration-700" style={{ width: `${Math.round((startedDone / gettingStarted.length) * 100)}%` }} />
             </div>
           </div>
-          <ol className="grid grid-cols-2 sm:grid-cols-5 gap-2">
+          <ol className="grid grid-cols-2 sm:grid-cols-6 gap-2">
             {gettingStarted.map((g, i) => (
               <li key={g.label}>
                 <button
@@ -1362,6 +1385,22 @@ export default function Dashboard() {
                 </button>
               </div>
               <p className="text-white/60 text-xs mt-1">Families save $50 at checkout, and you get the credit.</p>
+              {user?.referral_code && (
+                <div className="mt-4 pt-4 border-t border-white/10">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-white/50">Your recruit page</p>
+                  <div className="flex items-center justify-between gap-2 mt-1.5">
+                    <a href={recruitPageUrl(user.referral_code)} target="_blank" rel="noreferrer"
+                      className="text-sm font-medium text-white/90 hover:text-white truncate inline-flex items-center gap-1.5 min-w-0">
+                      <Icon name="link" className="w-3.5 h-3.5 shrink-0" /><span className="truncate">/r/{user.referral_code}</span>
+                    </a>
+                    <button onClick={copyRecruitPage}
+                      className="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 transition-colors shrink-0">
+                      <Icon name={pageCopied ? 'check' : 'copy'} className="w-3.5 h-3.5" />{pageCopied ? 'Copied' : 'Copy'}
+                    </button>
+                  </div>
+                  <p className="text-white/60 text-xs mt-1">Your code, the camps, and a form for families to have Ascend reach out. Requests land in your pipeline.</p>
+                </div>
+              )}
               <button onClick={() => setShareOpen(true)}
                 className="mt-4 w-full inline-flex items-center justify-center gap-2 bg-crimson hover:bg-crimson-light text-white text-sm font-semibold rounded-lg py-2.5 transition-colors">
                 <Icon name="send" className="w-4 h-4" />Share kit
@@ -1405,7 +1444,73 @@ export default function Dashboard() {
             )}
           </section>
 
-          {/* Enrollment milestones (goal gradient) */}
+          {/* The season deal: goal, bonus tiers, key dates */}
+          <section className="card p-5">
+            <div className="flex items-center justify-between">
+              <p className="eyebrow">{SEASON.name}</p>
+              <span className="text-xs font-semibold text-ink">{seasonCount} enrolled this season</span>
+            </div>
+            {SEASON.target != null && (
+              <div className="mt-3">
+                <div className="flex items-baseline justify-between">
+                  <span className="text-sm text-ink-soft">Season goal</span>
+                  <span className="num text-sm font-semibold text-ink">{seasonCount} / {SEASON.target}</span>
+                </div>
+                <div className="mt-1.5 h-2 bg-gray-100 rounded-full overflow-hidden">
+                  <div className="h-full bg-crimson rounded-full transition-all duration-700"
+                    style={{ width: `${Math.min(100, Math.round((seasonCount / Math.max(1, SEASON.target)) * 100))}%` }} />
+                </div>
+              </div>
+            )}
+            {tiers.length > 0 && (
+              <ul className="mt-4 space-y-1.5">
+                {tiers.map((t) => {
+                  const done = seasonCount >= t.enrollments;
+                  return (
+                    <li key={t.enrollments} className={`flex items-center gap-2.5 text-sm ${done ? 'text-ink' : 'text-ink-muted'}`}>
+                      <span className={`w-5 h-5 rounded-full flex items-center justify-center shrink-0 ${done ? 'bg-crimson text-white' : 'border border-gray-300'}`}>
+                        {done && <Icon name="check" className="w-3 h-3" strokeWidth={3} />}
+                      </span>
+                      <span className="flex-1">{t.label ? `${t.label}: ` : ''}{t.enrollments} enrollment{t.enrollments === 1 ? '' : 's'}</span>
+                      <span className="num font-semibold">+{fmtUsd(t.bonus)}</span>
+                    </li>
+                  );
+                })}
+              </ul>
+            )}
+            {hasSeasonDeal && (
+              <p className="text-sm text-ink-soft mt-3">
+                {tierNext
+                  ? <><strong className="text-ink">{tierNext.enrollments - seasonCount}</strong> more for the {fmtUsd(tierNext.bonus)} bonus{tierReached ? `. You've earned the ${fmtUsd(tierReached.bonus)} one.` : '.'}</>
+                  : tierReached
+                    ? `You've reached the top bonus. Thank you.`
+                    : SEASON.target != null && seasonCount < SEASON.target
+                      ? <><strong className="text-ink">{SEASON.target - seasonCount}</strong> more to reach the season goal.</>
+                      : 'Season goal reached. Thank you.'}
+              </p>
+            )}
+            {SEASON.keyDates.length > 0 && (
+              <div className="mt-4 pt-4 border-t border-gray-100">
+                <p className="eyebrow mb-2">Key dates</p>
+                <ul className="space-y-1.5">
+                  {SEASON.keyDates.map((k) => {
+                    const past = new Date(`${k.date}T23:59:59`) < new Date();
+                    return (
+                      <li key={k.date + k.label} className={`flex items-start gap-2.5 text-sm ${past ? 'text-ink-muted line-through' : 'text-ink-soft'}`}>
+                        <span className="num text-xs font-semibold text-ink w-14 shrink-0 pt-0.5">
+                          {new Date(`${k.date}T12:00:00`).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
+                        </span>
+                        <span className="min-w-0">{k.label}</span>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </div>
+            )}
+          </section>
+
+          {/* Enrollment milestones (goal gradient), until the season has its own goal */}
+          {!hasSeasonDeal && (
           <section className="card p-5">
             <div className="flex items-center justify-between">
               <p className="eyebrow">Enrollment milestones</p>
@@ -1436,6 +1541,7 @@ export default function Dashboard() {
                   : <><strong className="text-ink">{nextMilestone - enrolled}</strong> more to reach {nextMilestone} enrollments.</>}
             </p>
           </section>
+          )}
 
           {/* Team board: effort, top three and your neighbours */}
           {team.size > 1 && (

@@ -6,6 +6,7 @@ import { api } from '../lib/api';
 export default function SetupPassword() {
   const [searchParams] = useSearchParams();
   const token = searchParams.get('token');
+  const isReset = searchParams.get('reset') === '1';
   const { login } = useAuth();
   const navigate = useNavigate();
 
@@ -23,8 +24,8 @@ export default function SetupPassword() {
               <path strokeLinecap="round" strokeLinejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
             </svg>
           </div>
-          <p className="font-semibold text-gray-900">Invalid invite link</p>
-          <p className="text-gray-500 text-sm mt-1">Ask an owner to resend your invite.</p>
+          <p className="font-semibold text-gray-900">This link is incomplete</p>
+          <p className="text-gray-500 text-sm mt-1">Go to the <a href="/login" className="text-crimson font-medium">sign-in page</a> and use Forgot password to get a new one.</p>
         </div>
       </div>
     );
@@ -37,7 +38,7 @@ export default function SetupPassword() {
     if (password !== confirm) { setError('Passwords do not match.'); return; }
     setLoading(true);
     try {
-      const { token: jwt, role } = await api.post('/api/auth/setup-password', { token, password });
+      const { token: jwt, role } = await api.post('/api/auth/password', { token, password });
       await login(jwt);
       navigate(role === 'owner' ? '/admin' : '/dashboard');
     } catch (err) {
@@ -83,8 +84,8 @@ export default function SetupPassword() {
 
         <div className="w-full max-w-sm">
           <div className="mb-8">
-            <h2 className="font-display text-[28px] font-semibold text-ink tracking-tight">Set your password</h2>
-            <p className="text-gray-500 text-sm mt-1">Choose a password to activate your account</p>
+            <h2 className="font-display text-[28px] font-semibold text-ink tracking-tight">{isReset ? 'Choose a new password' : 'Set your password'}</h2>
+            <p className="text-gray-500 text-sm mt-1">{isReset ? 'Then you go straight to your dashboard' : 'Choose a password to activate your account'}</p>
           </div>
 
           <div className="card p-7 sm:p-8 shadow-lift">

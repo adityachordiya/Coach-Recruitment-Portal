@@ -14,6 +14,30 @@ module.exports = async function handler(req, res) {
   }
 
   const pool = getPool();
+
+  // Active referrers with no portal account yet: the coaches an owner can
+  // invite in one click. (A query parameter instead of its own route keeps
+  // the deployment under the plan's function cap.)
+  if (req.query?.view === 'uninvited') {
+    try {
+      const { rows } = await pool.query(`
+        SELECT r.id AS referrer_id, r.first_name, r.last_name, r.email, r.referral_code
+        FROM referrers r
+        WHERE r.active = true
+          AND r.email IS NOT NULL
+          AND NOT EXISTS (
+            SELECT 1 FROM coach_accounts ca
+            WHERE ca.referrer_id = r.id OR ca.email = lower(r.email)
+          )
+        ORDER BY r.first_name, r.last_name
+      `);
+      return res.status(200).json(rows);
+    } catch (err) {
+      console.error('GET /admin/coaches?view=uninvited error:', err);
+      return res.status(500).json({ error: 'Internal server error' });
+    }
+  }
+
   try {
     // Get all coaches with outreach stats
     const { rows: coaches } = await pool.query(`
@@ -21,6 +45,8 @@ module.exports = async function handler(req, res) {
         ca.id            AS account_id,
         ca.role,
         ca.last_login_at,
+        (ca.password_hash IS NULL)        AS invite_pending,
+        ca.invite_token_expires_at        AS invite_expires_at,
         r.id             AS referrer_id,
         r.first_name,
         r.last_name,

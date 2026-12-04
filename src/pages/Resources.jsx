@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Layout from '../components/Layout';
 import { useAuth } from '../lib/AuthContext';
 
@@ -34,6 +34,11 @@ export default function Resources() {
   const { user } = useAuth();
   const code = user?.referral_code || 'YOURNAME50';
   const [active, setActive] = useState('about');
+
+  // Ticks "Read the playbook" on the dashboard's getting-started list.
+  useEffect(() => {
+    try { localStorage.setItem('playbook_opened', '1'); } catch { /* private mode */ }
+  }, []);
 
   function scrollTo(id) {
     setActive(id);

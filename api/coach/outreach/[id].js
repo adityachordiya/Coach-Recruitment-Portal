@@ -7,7 +7,7 @@ const VALID_GRADES   = ['6th', '7th', '8th', '9th', '10th', '11th', '12th', 'Oth
 
 module.exports = async function handler(req, res) {
   if (handleCors(req, res)) return;
-  if (req.method !== 'PATCH') return res.status(405).json({ error: 'Method not allowed' });
+  if (req.method !== 'PATCH' && req.method !== 'DELETE') return res.status(405).json({ error: 'Method not allowed' });
 
   let payload;
   try {
@@ -18,6 +18,11 @@ module.exports = async function handler(req, res) {
 
   const { id } = req.query;
   if (!id) return res.status(400).json({ error: 'Entry ID is required' });
+
+  // DELETE /api/coach/outreach/:prospectId removes a whole prospect (every
+  // interaction logged for it). It lived in its own route before; sharing
+  // this one keeps the deployment under the plan's function cap.
+  if (req.method === 'DELETE') return deleteProspect(req, res, payload, id);
 
   const { status, notes, grade, school, follow_up_date,
           student_email, student_phone,
@@ -73,3 +78,23 @@ module.exports = async function handler(req, res) {
     return res.status(500).json({ error: 'Internal server error' });
   }
 };
+
+async function deleteProspect(req, res, payload, prospectId) {
+  const pool = getPool();
+  try {
+    // A coach deletes only their own rows; prospect ids come from the client,
+    // so never delete across coaches on an id alone. Owners may delete any.
+    const params = payload.role === 'owner' ? [prospectId] : [prospectId, payload.referrerId];
+    const { rowCount } = await pool.query(
+      payload.role === 'owner'
+        ? `DELETE FROM coach_outreach_log WHERE prospect_id = $1`
+        : `DELETE FROM coach_outreach_log WHERE prospect_id = $1 AND coach_id = $2`,
+      params
+    );
+    if (rowCount === 0) return res.status(404).json({ error: 'Prospect not found' });
+    return res.status(200).json({ message: 'Prospect deleted' });
+  } catch (err) {
+    console.error('DELETE /coach/outreach/[id] error:', err);
+    return res.status(500).json({ error: 'Internal server error' });
+  }
+}

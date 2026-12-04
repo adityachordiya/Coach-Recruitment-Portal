@@ -3,7 +3,9 @@ const { requireAuth } = require('../../_lib/auth');
 const { handleCors } = require('../../_lib/cors');
 const { v4: uuidv4 } = require('uuid');
 
-const VALID_METHODS  = ['Instagram DM', 'Text', 'Phone Call', 'Email', 'In Person'];
+// 'Recruit page' is set by the public recruit page, never picked in the form,
+// but a follow-up on such a prospect may carry it back.
+const VALID_METHODS  = ['Instagram DM', 'Text', 'Phone Call', 'Email', 'In Person', 'Recruit page'];
 const VALID_STATUSES = ['Reached Out', 'No Response', 'Interested', 'Connected with Ascend Admin', 'Enrolled', 'Not Interested'];
 const VALID_GRADES   = ['6th', '7th', '8th', '9th', '10th', '11th', '12th', 'Other'];
 

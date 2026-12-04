@@ -16,6 +16,13 @@ export default function Admin() {
   const [inviteErr,   setInviteErr]   = useState('');
   const [inviting,    setInviting]    = useState(false);
 
+  // The last invite's link, shown when the email didn't go out (or to copy
+  // into a text), and who it is for.
+  const [inviteLink,  setInviteLink]  = useState(null);
+  const [linkCopied,  setLinkCopied]  = useState(false);
+  const [uninvited,   setUninvited]   = useState([]);
+  const [invitingId,  setInvitingId]  = useState(null);
+
   const [confirmDelete, setConfirmDelete] = useState(null);
   const [deleting,      setDeleting]      = useState(false);
 
@@ -30,7 +37,50 @@ export default function Admin() {
     }
   }, []);
 
-  useEffect(() => { loadCoaches(); }, [loadCoaches]);
+  const loadUninvited = useCallback(async () => {
+    try {
+      const data = await api.get('/api/admin/coaches?view=uninvited');
+      setUninvited(Array.isArray(data) ? data : []);
+    } catch (err) {
+      console.error(err);
+    }
+  }, []);
+
+  useEffect(() => { loadCoaches(); loadUninvited(); }, [loadCoaches, loadUninvited]);
+
+  // Sends (or re-sends) an invite. Returns the server's answer; the setup
+  // link always comes back so a coach can be onboarded by text if email fails.
+  async function sendInvite(email, role = 'coach') {
+    const data = await api.post('/api/auth/invite', { email, role });
+    setInviteLink({ email, link: data.setup_link, sent: data.email_sent, message: data.message });
+    setLinkCopied(false);
+    loadCoaches();
+    loadUninvited();
+    return data;
+  }
+
+  async function inviteOne(key, email) {
+    setInvitingId(key);
+    setInviteErr('');
+    try {
+      await sendInvite(email);
+    } catch (err) {
+      setInviteErr(err.message);
+      setInviteLink(null);
+    } finally {
+      setInvitingId(null);
+    }
+  }
+
+  async function copyInviteLink() {
+    if (!inviteLink?.link) return;
+    try {
+      await navigator.clipboard.writeText(inviteLink.link);
+      setLinkCopied(true);
+    } catch {
+      setLinkCopied(false);
+    }
+  }
 
   async function handleDelete() {
     if (!confirmDelete) return;
@@ -52,8 +102,8 @@ export default function Admin() {
     setInviteMsg('');
     setInviting(true);
     try {
-      const { message } = await api.post('/api/auth/invite', { email: inviteEmail, role: inviteRole });
-      setInviteMsg(message);
+      const { message, email_sent } = await sendInvite(inviteEmail, inviteRole);
+      if (email_sent) setInviteMsg(message);
       setInviteEmail('');
       setInviteRole('coach');
       loadCoaches();
@@ -116,7 +166,7 @@ export default function Admin() {
       {showInvite && (
         <div className="card p-6 mb-6 shadow-sm">
           <h2 className="font-semibold text-gray-900 mb-1">Invite a Coach</h2>
-          <p className="text-xs text-gray-400 mb-4">The coach must already exist in the referrers table.</p>
+          <p className="text-xs text-gray-400 mb-4">Add the coach and their code in AscendOS → Referral Management first. New coaches show up below under Ready to invite.</p>
           <form onSubmit={handleInvite} className="flex flex-col sm:flex-row gap-3 items-start">
             <input
               type="email" required autoFocus value={inviteEmail}
@@ -144,6 +194,57 @@ export default function Admin() {
           {inviteErr && (
             <div className="mt-3 text-red-600 text-sm bg-red-50 border border-red-100 px-4 py-2.5 rounded-xl">{inviteErr}</div>
           )}
+        </div>
+      )}
+
+      {/* The last invite's link: always available, front and centre when the email failed */}
+      {inviteLink && (
+        <div className={`card p-5 mb-6 border ${inviteLink.sent ? 'border-emerald-100' : 'border-amber-200 bg-amber-50/40'}`}>
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div className="min-w-0 flex-1">
+              <p className="font-semibold text-ink text-sm">
+                {inviteLink.sent ? `Invite emailed to ${inviteLink.email}` : `Email didn't send. Text or DM this link to ${inviteLink.email}`}
+              </p>
+              <p className="text-xs text-ink-muted mt-1 break-all font-mono">{inviteLink.link}</p>
+              <p className="text-xs text-ink-muted mt-1">It works once and expires in 7 days.</p>
+            </div>
+            <div className="flex gap-2 shrink-0">
+              <button onClick={copyInviteLink} className="btn-soft">
+                <Icon name={linkCopied ? 'check' : 'copy'} className="w-3.5 h-3.5" />{linkCopied ? 'Copied' : 'Copy link'}
+              </button>
+              <button onClick={() => setInviteLink(null)} className="btn-soft" aria-label="Dismiss">
+                <Icon name="x" className="w-3.5 h-3.5" />
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {!showInvite && inviteErr && (
+        <div className="mb-6 text-red-600 text-sm bg-red-50 border border-red-100 px-4 py-2.5 rounded-xl">{inviteErr}</div>
+      )}
+
+      {/* Coaches in Referral Management who have no portal account yet */}
+      {uninvited.length > 0 && (
+        <div className="card shadow-sm overflow-hidden mb-6">
+          <div className="px-6 py-4 border-b border-gray-100">
+            <h2 className="font-display text-lg font-semibold text-ink">Ready to invite</h2>
+            <p className="text-xs text-ink-muted mt-0.5">Active coaches with a code but no portal account yet.</p>
+          </div>
+          <ul className="divide-y divide-gray-100">
+            {uninvited.map((r) => (
+              <li key={r.referrer_id} className="flex flex-wrap items-center gap-3 px-6 py-3">
+                <div className="flex-1 min-w-0">
+                  <span className="font-medium text-ink">{r.first_name} {r.last_name}</span>
+                  <span className="ml-2 text-[11px] font-mono font-semibold text-ink-soft bg-gray-100 px-2 py-0.5 rounded-md">{r.referral_code}</span>
+                  <p className="text-xs text-ink-muted truncate">{r.email}</p>
+                </div>
+                <button onClick={() => inviteOne(r.referrer_id, r.email)} disabled={invitingId === r.referrer_id} className="btn-soft">
+                  <Icon name="send" className="w-3.5 h-3.5" />{invitingId === r.referrer_id ? 'Inviting…' : 'Invite'}
+                </button>
+              </li>
+            ))}
+          </ul>
         </div>
       )}
 
@@ -182,6 +283,8 @@ export default function Admin() {
                 expanded={expandedId === coach.account_id}
                 onToggle={() => setExpandedId((id) => (id === coach.account_id ? null : coach.account_id))}
                 onDelete={() => setConfirmDelete({ account_id: coach.account_id, name: `${coach.first_name} ${coach.last_name}` })}
+                onResend={() => inviteOne(coach.account_id, coach.email)}
+                resending={invitingId === coach.account_id}
               />
             ))}
           </div>
@@ -204,7 +307,8 @@ function StatCard({ label, value, icon, accent = false }) {
   );
 }
 
-function CoachRow({ coach, expanded, onToggle, onDelete }) {
+function CoachRow({ coach, expanded, onToggle, onDelete, onResend, resending }) {
+  const inviteExpired = coach.invite_pending && coach.invite_expires_at && new Date(coach.invite_expires_at) < new Date();
   const lastActive = coach.last_active
     ? new Date(coach.last_active).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
     : '—';
@@ -230,6 +334,11 @@ function CoachRow({ coach, expanded, onToggle, onDelete }) {
               <span className="badge bg-ink text-white ring-ink">Owner</span>
             )}
             <span className="text-[11px] font-mono font-semibold text-ink-soft bg-gray-100 px-2 py-0.5 rounded-md">{coach.referral_code}</span>
+            {coach.invite_pending && (
+              <span className={`badge ${inviteExpired ? 'bg-amber-50 text-amber-700 ring-amber-200' : 'bg-gray-50 text-gray-600 ring-gray-200'}`}>
+                {inviteExpired ? 'Invite expired' : 'Invite pending'}
+              </span>
+            )}
           </div>
         </button>
 
@@ -243,6 +352,11 @@ function CoachRow({ coach, expanded, onToggle, onDelete }) {
 
         {/* Actions */}
         <div className="flex items-center gap-1 shrink-0">
+          {coach.invite_pending && (
+            <button onClick={onResend} disabled={resending} className="btn-soft" title="Send a fresh setup link">
+              <Icon name="send" className="w-3.5 h-3.5" /><span className="hidden sm:inline">{resending ? 'Sending…' : 'Resend'}</span>
+            </button>
+          )}
           <button
             onClick={onDelete}
             className="p-1.5 text-gray-200 hover:text-red-500 hover:bg-red-50 transition rounded-lg"

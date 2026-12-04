@@ -55,8 +55,18 @@ Set these in Vercel's project settings (Production/Preview/Development) and loca
 |---|---|
 | `DATABASE_URL` | Supabase Postgres connection string. Use the **pooler URL** (port 6543) for serverless. |
 | `JWT_SECRET` | Random secret for signing JWTs. Generate: `openssl rand -hex 32` |
-| `RESEND_API_KEY` | API key from [resend.com](https://resend.com/api-keys) |
-| `OWNER_EMAILS` | Comma-separated emails for the weekly digest, e.g. `a@ascendspeech.org,b@ascendspeech.org` |
+| `RESEND_API_KEY` | API key from [resend.com](https://resend.com/api-keys). Sends invites, password resets, recruit-page requests and the weekly digest. If it's missing or rejected, invites still work: the owner gets the setup link to copy. |
+| `OWNER_EMAILS` | Comma-separated emails for the weekly digest and recruit-page requests, e.g. `a@ascendspeech.org,b@ascendspeech.org` |
+| `BREVO_API_KEY` | Optional. Fallback sender if Resend fails. |
+| `PORTAL_URL` | Optional. The portal's public address for links in emails (e.g. `https://coaches.ascendspeech.org`). Defaults to the request's host. |
+
+### Season settings
+
+What coaches see about the season (goal, bonus tiers, key dates) and what families see on a coach's recruit page (`/r/<code>`) live in `src/config/season.js`. Lines marked `DECIDE` are Ascend's call; the dashboard hides the goal and tiers until they're filled in.
+
+### Vercel function count
+
+The project is at 12 serverless functions under `api/`, the Hobby plan's limit. Add a route to an existing file (by method or query) before adding a new file.
 
 ---
 

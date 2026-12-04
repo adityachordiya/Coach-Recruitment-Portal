@@ -20,10 +20,10 @@ export const SEASON = {
   tiers: [],
 
   // Dates that matter for recruiting, soonest first. The dashboard counts
-  // down to the next one. Camp dates are from ascendspeech.org (2026-12-03).
+  // down to the next one. Camp dates are from ascendspeech.org (2026-12-03); the
+  // early registration deadline is Aditya's (2026-12-03).
   keyDates: [
-    // DECIDE: add the early registration deadline once it's set, e.g.
-    // { date: '2027-02-15', label: 'Early registration price ends' },
+    { date: '2026-12-25', label: 'Early registration ends' },
     { date: '2027-06-25', label: 'Ascend Florida starts (Lynn University)' },
     { date: '2027-06-26', label: 'Ascend Online starts' },
     { date: '2027-07-11', label: 'Ascend California and Interp start (University of the Pacific)' },

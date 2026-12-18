@@ -27,14 +27,10 @@ module.exports = async function handler(req, res) {
       [email.toLowerCase().trim()]
     );
 
-    // Coaches must be on the referrers list (Ascend OS → Referral Management),
-    // since their code is what credits enrollments. Owners need not be.
-    if (referrerResult.rows.length === 0 && role !== 'owner') {
-      return res.status(404).json({
-        error: 'No active referrer with that email. Add them in Ascend OS → Referral Management first.',
-      });
-    }
-
+    // A coach on the referrers list (AscendOS → Referral Management) gets their
+    // code and credit. Any other email still gets an account: a preview coach
+    // with no code, so the owner can see the portal as a coach sees it. Only
+    // owners reach this endpoint.
     const referrer = referrerResult.rows[0] || null;
     const normalizedEmail = email.toLowerCase().trim();
 

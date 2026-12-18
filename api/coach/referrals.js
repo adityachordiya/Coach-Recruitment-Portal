@@ -17,11 +17,16 @@ module.exports = async function handler(req, res) {
   const pool = getPool();
   try {
     // Get the coach's referral code from our DB
+    // A preview account (invited without a Referral Management entry) has no
+    // code, so it has nothing to count: answer empty rather than an error,
+    // which would blank the whole dashboard.
+    const empty = { total: 0, earned_dollars: 0, balance_dollars: 0, referrals: [] };
+    if (!payload.referrerId) return res.status(200).json(empty);
     const { rows } = await pool.query(
       `SELECT referral_code FROM referrers WHERE id = $1`,
       [payload.referrerId]
     );
-    if (!rows[0]) return res.status(404).json({ error: 'Referrer not found' });
+    if (!rows[0]) return res.status(200).json(empty);
 
     const referralCode = rows[0].referral_code;
 

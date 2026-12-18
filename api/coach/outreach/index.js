@@ -41,6 +41,13 @@ module.exports = async function handler(req, res) {
   }
 
   if (req.method === 'POST') {
+    // Prospects belong to a referrer (coach_id references referrers), so a
+    // preview account with no code can look around but not save any.
+    if (!payload.referrerId) {
+      return res.status(409).json({
+        error: "This is a preview account with no referral code, so prospects aren't saved. Real coaches are added in AscendOS → Referral Management.",
+      });
+    }
     const {
       contact_name,
       contact_method,

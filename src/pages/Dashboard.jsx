@@ -760,8 +760,8 @@ export default function Dashboard() {
               value={loggedToday ? 'Done' : '0 / 1'} sub="Log one prospect" />
             <HeroStat label="Streak" icon="flame"
               value={`${weeklyStreak} wk${weeklyStreak === 1 ? '' : 's'}`} sub={weeklyStreak ? 'Active weeks in a row' : 'Log one to start'} />
-            <HeroStat label="Follow-ups" icon="bell" good={!loadingData && needFollowUpCount === 0}
-              value={loadingData ? '…' : String(needFollowUpCount)} sub={needFollowUpCount ? 'Due now' : 'All caught up'} />
+            <HeroStat label="Follow-ups" icon="bell" good={!loadingData && todayQueue.length === 0}
+              value={loadingData ? '…' : String(todayQueue.length)} sub={todayQueue.length ? 'Due now' : 'All caught up'} />
           </div>
         </div>
         {countdown && (
@@ -869,7 +869,7 @@ export default function Dashboard() {
                     <span className="text-[11px] text-ink-muted mr-0.5">Done? Log it:</span>
                     <QuickChip busy={quickBusy === prospect.prospect_id + prospect.latest.status}
                       onClick={() => quickLog(prospect, prospect.latest.status, 'Followed up')}>
-                      Followed up <span className="text-crimson font-semibold">+5</span>
+                      Followed up
                     </QuickChip>
                     {prospect.latest.status !== 'Interested' && prospect.latest.status !== 'Connected with Ascend Admin' && (
                       <QuickChip busy={quickBusy === prospect.prospect_id + 'Interested'} tone="good"

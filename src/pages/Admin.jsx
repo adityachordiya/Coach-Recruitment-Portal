@@ -166,7 +166,7 @@ export default function Admin() {
       {showInvite && (
         <div className="card p-6 mb-6 shadow-sm">
           <h2 className="font-semibold text-gray-900 mb-1">Invite a Coach</h2>
-          <p className="text-xs text-gray-400 mb-4">Add the coach and their code in AscendOS → Referral Management first. New coaches show up below under Ready to invite.</p>
+          <p className="text-xs text-gray-400 mb-4">Real coaches need their code in AscendOS → Referral Management first, so enrollments credit them; they show up below under Ready to invite. Any other email gets a preview account with no code, handy for seeing the coach view.</p>
           <form onSubmit={handleInvite} className="flex flex-col sm:flex-row gap-3 items-start">
             <input
               type="email" required autoFocus value={inviteEmail}

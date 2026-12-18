@@ -8,7 +8,7 @@ const SECTIONS = [
   { id: 'programs',   label: 'Every Camp Counts' },
   { id: 'different',  label: 'What Makes Us Different' },
   { id: 'strategy',   label: 'Recruiting Strategy' },
-  { id: 'scripts',    label: 'Sample Scripts' },
+  { id: 'scripts',    label: 'Talking Points' },
   { id: 'objections', label: 'Handling Objections' },
   { id: 'messages',   label: 'Core Messages' },
   { id: 'pricing',    label: 'Pricing' },
@@ -20,15 +20,15 @@ const SECTIONS = [
 
 const CALENDLY = 'https://calendly.com/ascend-info/info-call';
 
-// What coaches hear most, and an honest answer to each. Facts from
-// ascendspeech.org (2027 season); no aid amounts, those are Ascend's to quote.
+// What coaches hear most, and what to say. Aditya's calls (2026-12-18): no
+// prices and no cheaper options; cost goes to Ascend for financial aid.
 const OBJECTIONS = [
-  { heard: 'It\'s too expensive.', say: 'Lead with the $50 your code saves, then the cheaper ways in: the 1-week commuter is $1,999.99 and Ascend Online starts at $699.99. The two-summer package works out to about $3,250 a summer. If cost is a real barrier, financial aid is available and nobody with genuine need has been turned away; send the family to info@ascendspeech.org. Never quote an aid amount yourself.' },
+  { heard: 'It\'s too expensive.', say: 'Don\'t quote prices or point them to a cheaper option. Tell them Ascend gives out a ton of financial aid to students who need it and will do whatever it can to get them to camp, then have the family reach out to us directly: we\'re happy to talk. Your code still saves them $50. Never quote an aid amount yourself.' },
   { heard: 'I\'m new. I\'m not good enough yet.', say: 'Ascend places every student in a lab that fits their level, from first speech to national circuit, and every student works with every coach. There is a Novice track at both California and Florida. Many of the most improved campers started with little experience.' },
-  { heard: 'California is too far.', say: 'Over 60% of Ascend California students come from outside California. Sacramento (SMF) has direct flights from dozens of cities, and a $60 shuttle runs from the airport on arrival day. East Coast families can do Ascend Florida at Lynn University, June 25 – July 9, and anyone can do Ascend Online.' },
+  { heard: 'California is too far.', say: 'Over 60% of Ascend California students come from outside California. Sacramento (SMF) has direct flights from dozens of cities, and Ascend offers a shuttle service from the airport. East Coast families can do Ascend Florida at Lynn University, June 25 to July 9.' },
   { heard: 'Is it safe? Who watches the kids?', say: 'Students are supervised around the clock with nightly room checks, have 24/7 access to a medical authority alongside the university\'s public safety department, and all staff are background checked. Offer the parent a call with Ascend for anything more specific.' },
-  { heard: 'We have a conflict this summer.', say: 'The 1-week options run July 11–18, so half the summer stays free. If plans change after registering, families can defer to the next summer by May 31 (there are no refunds), which takes the risk out of registering early.' },
-  { heard: 'My parents need to be convinced.', say: 'Send the parent message from Sample Scripts, or have the family book a short call with the Ascend team (https://calendly.com/ascend-info/info-call). Parents decide, and a call answers their questions better than a forwarded text.' },
+  { heard: 'We have a conflict this summer.', say: 'The 1-week options run July 11 to 18, so half the summer stays free. If plans change after registering, families can defer to the next summer by May 31 (there are no refunds), which takes the risk out of registering early.' },
+  { heard: 'My parents need to be convinced.', say: 'Use the parent talking points below, or have the family book a quick call with the Ascend team (https://calendly.com/ascend-info/info-call). Parents decide, and a call answers their questions better than a forwarded text.' },
 ];
 
 export default function Resources() {
@@ -96,10 +96,15 @@ export default function Resources() {
           {/* About */}
           <Section id="about" title="About Ascend California">
             <p className="text-gray-600 leading-relaxed">
-              Ascend California is the premier Congressional Debate summer camp in the country. Every single winner
+              Ascend California is the largest Congressional Debate camp in the country. Every single winner
               of the Tournament of Champions in Congressional Debate this decade has been part of Team Ascend.
               No other camp comes close to this level of success, and that track record is your single most
               powerful recruiting tool.
+            </p>
+            <p className="text-gray-600 leading-relaxed mt-3">
+              It's also a ton of fun. Outside of rounds, campers play flag football and basketball, make slime, do
+              karaoke and Just Dance, have a water balloon fight and a swim day, and so much more. Students come back
+              because they loved it, not just because they got better.
             </p>
             <p className="text-gray-600 leading-relaxed mt-3">
               As a coach, your reputation is tied to the quality of training you point your students toward. Ascend
@@ -116,10 +121,10 @@ export default function Resources() {
               {[
                 { label: 'Location', value: 'University of the Pacific, Stockton, CA' },
                 { label: 'Dates', value: 'July 11–25, 2027 (1-week options July 11–18)' },
-                { label: 'Nearest Airport', value: 'Sacramento International (SMF), campus transport available' },
+                { label: 'Nearest Airport', value: 'Sacramento International (SMF), with a shuttle service to campus' },
                 { label: 'Target Grade', value: 'Entering 6th–12th grade in fall 2027' },
                 { label: 'Post-Camp', value: 'Free Ascend Academy group coaching September–June, every year until high school graduation' },
-                { label: 'Financial Aid', value: 'Available for students with demonstrated need. No one is turned away' },
+                { label: 'Financial Aid', value: 'A ton of aid for students who need it. Ascend will do whatever it can to get a student to camp' },
               ].map((item) => (
                 <div key={item.label} className="bg-white border border-black/[0.07] rounded-md p-4">
                   <p className="text-xs font-semibold text-ink-muted uppercase tracking-wide">{item.label}</p>
@@ -132,14 +137,13 @@ export default function Resources() {
           {/* Every camp counts */}
           <Section id="programs" title="Every Camp Counts">
             <p className="text-gray-600 mb-5">
-              Your code works on every Ascend summer program, and you get credit for each one. Last season, coach codes brought in
-              students for California, Florida and Online. If a student can't make California, point them to the camp that fits.
+              Your code works on every Ascend summer camp, and you get credit for each one. If a student can't make
+              California, Florida brings the same program to the East Coast.
             </p>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
               {[
-                { name: 'Ascend California', tag: 'Flagship', when: 'July 11–25, 2027', where: 'University of the Pacific, Stockton CA', price: 'From $1,999.99', note: 'The most Congress coaches of any camp. 1- and 2-week, residential or commuter, plus a Novice track.' },
-                { name: 'Ascend Florida', tag: 'East Coast', when: 'June 25 – July 9, 2027', where: 'Lynn University, South Florida', price: 'Same packages as California', note: 'The same curriculum and coaching, closer to home for East Coast families. Novice track too.' },
-                { name: 'Ascend Online', tag: 'From anywhere', when: 'June 26 – July 10, 2027', where: 'Online', price: '1 week $699.99 · 2 weeks $999.99', note: 'For students who can\'t travel. In person is still the stronger experience when it\'s possible.' },
+                { name: 'Ascend California', tag: 'Flagship', when: 'July 11–25, 2027', where: 'University of the Pacific, Stockton CA', note: 'The largest Congressional Debate camp in the country, with the most Congress coaches of any camp. 1- and 2-week residential, plus a Novice track.' },
+                { name: 'Ascend Florida', tag: 'East Coast', when: 'June 25 – July 9, 2027', where: 'Lynn University, South Florida', note: 'The same curriculum and coaching, closer to home for East Coast families. Novice track too.' },
               ].map((c) => (
                 <div key={c.name} className="card p-4 flex flex-col">
                   <div className="flex items-center justify-between gap-2">
@@ -149,11 +153,10 @@ export default function Resources() {
                   <p className="text-sm font-semibold text-ink mt-2">{c.when}</p>
                   <p className="text-xs text-ink-muted">{c.where}</p>
                   <p className="text-sm text-gray-600 mt-3 leading-relaxed flex-1">{c.note}</p>
-                  <p className="text-sm font-semibold text-crimson mt-3">{c.price}</p>
                 </div>
               ))}
             </div>
-            <p className="text-xs text-gray-400 mt-3">Dates and prices from ascendspeech.org. Families register at ascendspeech.org/ascend-store with your code.</p>
+            <p className="text-xs text-gray-400 mt-3">Dates from ascendspeech.org. Families register at ascendspeech.org/ascend-store with your code.</p>
           </Section>
 
           {/* What Makes Us Different */}
@@ -165,11 +168,12 @@ export default function Resources() {
                 { title: 'Top-Tier Coaches', desc: 'Champions and coaches of champions from across the country, with diverse perspectives for every level of student.' },
                 { title: 'Daily Mock Rounds', desc: 'At least one (sometimes two) mock rounds daily in a tournament-like setting, with feedback tied directly to what\'s being taught.' },
                 { title: 'Year-Round Learning', desc: 'Free Ascend Academy group coaching runs September through June, every year until high school graduation. Sandel Academy (by application) offers private coaching during the school year.' },
-                { title: 'Individualized Coaching', desc: 'Coaches take a personalized approach to each student\'s growth through the Quest 4 Success curriculum, and the 1-on-1 package adds dedicated private sessions (limited to 10 students).' },
+                { title: 'Individualized Coaching', desc: 'Coaches take a personalized approach to each student\'s growth, and the 1-on-1 package adds dedicated private sessions (limited to 10 students).' },
                 { title: 'Regional Specialization', desc: 'Coaches from across the country ensure success on both the national circuit and in local leagues, wherever a student competes.' },
                 { title: 'Safety First', desc: 'Constant supervision, nightly room checks, 24/7 access to a medical authority and background-checked staff.' },
                 { title: 'Tailored Curriculum', desc: 'Curriculum is tailored to each student based on their lab placement, so every student works on what matters most for their development.' },
-                { title: 'National Community', desc: 'Ascend is the largest Congressional Debate community in the country, with students competing together all year long.' },
+                { title: 'The Largest, Most Fun Camp', desc: 'Ascend is the largest Congressional Debate camp in the country, and camp is a blast outside of rounds too: flag football, basketball, slime making, karaoke, Just Dance, a water balloon fight, swim day and so much more.' },
+                { title: 'Financial Aid for Anyone Who Needs It', desc: 'Ascend gives out a ton of financial aid to students who need it and will do whatever it can to get a student to camp. Families just need to reach out.' },
               ].map((item) => (
                 <div key={item.title} className="card p-4 border-l-[3px] border-l-crimson">
                   <p className="font-semibold text-gray-900 text-sm">{item.title}</p>
@@ -192,15 +196,15 @@ export default function Resources() {
                 numberColor="bg-crimson"
                 why={[
                   'Younger and newer teammates see you as a mentor, so your recommendation carries more weight than any advertisement.',
-                  'Peers respect your judgment and experience on the circuit. A genuine nudge from you lands differently than a flyer.',
-                  'You can speak honestly about what Ascend is like and why you\'re going back, and that authenticity converts.',
+                  'Peers respect your judgment and experience on the circuit. A nudge from you lands differently than a flyer.',
+                  'You can speak openly about what Ascend is like and why you\'re going back, and that authenticity converts.',
                 ]}
                 how={[
                   'Have individual conversations. A personal invitation means far more than a group message.',
                   'For younger or newer debaters, frame it as mentorship: you want to see them grow, and this is the best place for that.',
-                  'Emphasize what they learn at camp carries into the entire fall season, and free Ascend Academy keeps momentum going all year.',
+                  'Emphasize what they learn at camp carries into the entire fall season, and free Ascend Academy keeps momentum going all year. And it\'s a ton of fun.',
                   `Remind them to use your referral code (${code}) at registration. They'll get $50 off.`,
-                  'If cost comes up, let them know financial aid is available. They can reach out to Ascend directly.',
+                  'If cost comes up, tell them Ascend gives out a ton of financial aid and will do whatever it can to get them to camp. Have the family reach out to us.',
                 ]}
               />
 
@@ -216,7 +220,7 @@ export default function Resources() {
                   'Word-of-mouth on the circuit is fast. One conversation can ripple into multiple sign-ups.',
                 ]}
                 how={[
-                  'Text or DM debaters you know personally. Keep it casual and genuine, not scripted.',
+                  'Text or DM debaters you know personally. Keep it casual, not scripted.',
                   'Focus on students who are clearly serious: they compete as much as they can, they care about breaking, they have goals.',
                   'Share what you actually think of Ascend and what you\'re excited about. Authenticity is your biggest asset.',
                   `Always share your referral code (${code}). It gets them $50 off and makes sure you get credit.`,
@@ -250,36 +254,48 @@ export default function Resources() {
             </div>
           </Section>
 
-          {/* Sample Scripts */}
-          <Section id="scripts" title="Sample Scripts">
-            <p className="text-gray-600 mb-5">Use these as starting points. Adapt them to fit your voice and relationship with the student.</p>
-            <div className="space-y-4">
-              <ScriptCard
-                label="School Team"
-                labelColor="bg-green-100 text-green-800"
-                script={`"Hey [name], I know you've been working really hard this year and I genuinely think you're at a point where the right summer experience could help you get to the next level. I'm going to be on staff at Ascend California this summer. It's the biggest Congress camp in the country with the strongest track record on the national circuit. I'd love to have you there. It doesn't stop at camp either. You'll get free coaching through Ascend Academy all year after. Use my code ${code} when you sign up and you'll get $50 off. Happy to talk more about it anytime."`}
+          {/* Talking Points */}
+          <Section id="scripts" title="Talking Points">
+            <p className="text-gray-600 mb-5">No scripts needed. Say it your way; these are the points to hit.</p>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <PointsCard
+                label="To a student"
+                points={[
+                  'Ask how their season is going first, then tell them you\'d love to have them at camp.',
+                  'Ascend is the largest Congressional Debate camp in the country, and every TOC Congress champion this decade has been part of Team Ascend.',
+                  'Camp is a ton of fun outside of rounds: flag football, karaoke, a water balloon fight, swim day and more.',
+                  'The growth doesn\'t stop in July: free Ascend Academy coaching runs all school year.',
+                  `Share your code (${code}) for $50 off.`,
+                ]}
               />
-              <ScriptCard
-                label="National Circuit"
-                labelColor="bg-blue-100 text-blue-800"
-                script={`"Hey [name], hope you're doing well! I'm going to be coaching at Ascend this summer and I'd love to see you there. It's the best camp in the country for Congress and I think it would be a great experience for you to really take the next step with your Congress career by working with some great coaches. If you're interested or have any questions, let me know and I'd be happy to share more! My referral code is ${code}. Use it at registration for $50 off."`}
+              <PointsCard
+                label="To a parent"
+                points={[
+                  'Start with what you\'ve seen from their student and why camp would help them grow.',
+                  'Every student is placed in a lab at their level and works with every coach.',
+                  'Students are supervised around the clock, with nightly room checks and background-checked staff.',
+                  'If anything is holding them back, cost included, have them reach out: Ascend gives out a ton of financial aid and is happy to talk.',
+                  `Offer a quick call with the Ascend team: ${CALENDLY}`,
+                ]}
               />
-              <ScriptCard
-                label="To a Parent"
-                labelColor="bg-navy-50 text-navy"
-                script={`"Hi [parent name], this is [your name]. I coach Congressional Debate at Ascend Speech & Debate, and I've seen how hard [student] works. I think our summer camp would be a great fit: it's the largest Congress camp in the country, and every TOC Congress champion this decade has trained with us. If you'd like to talk it through, you can book a short call with the Ascend team here: ${CALENDLY}. And if you register, my code ${code} saves your family $50."`}
+              <PointsCard
+                label="Following up"
+                points={[
+                  'Keep it short: "Hope you\'re doing well! I just wanted to check in about camp."',
+                  'Spots fill up quickly, so registering early is the move.',
+                  'Give them an easy out: "Totally fine if this isn\'t a priority right now."',
+                  'One or two follow-ups is plenty.',
+                ]}
               />
-              <ScriptCard
-                label="Follow-Up (no reply yet)"
-                labelColor="bg-amber-50 text-amber-800"
-                script={`"Hey [name], just circling back on Ascend. No pressure at all, I just didn't want it to get lost. Happy to answer anything, or I can connect your family with the Ascend team. My code ${code} is still good for $50 off whenever you're ready."`}
+              <PointsCard
+                label="Handing off to Ascend"
+                points={[
+                  '"I\'d love to connect you with the Ascend team. When would be a good time to chat?"',
+                  `Share the call link: ${CALENDLY}`,
+                  `Remind them to use your code (${code}) when they register.`,
+                  'Then log the prospect as Connected with Ascend Admin on your dashboard.',
+                ]}
               />
-              <ScriptCard
-                label="Hand-Off to Ascend (they're interested)"
-                labelColor="bg-violet-50 text-violet-800"
-                script={`"So glad you're interested! The easiest next step is a quick call with the Ascend team. They can answer questions about labs, travel, financial aid, anything. Pick a time here: ${CALENDLY}. When you register, use my code ${code} for $50 off."`}
-              />
-              <p className="text-xs text-gray-400">After the hand-off, log the prospect as <span className="font-semibold text-gray-500">Connected with Ascend Admin</span> on your dashboard.</p>
             </div>
           </Section>
 
@@ -301,13 +317,13 @@ export default function Resources() {
             <p className="text-gray-600 mb-5">Whatever track you're using, these are the messages that move students from curious to enrolled. Know them cold.</p>
             <div className="space-y-3">
               {[
-                'Ascend is the largest Congress camp in the country, with the strongest track record on the national circuit and the most success at the TOC.',
+                'Ascend is the largest Congressional Debate camp in the country, with the strongest track record on the national circuit, the most success at the TOC, and the most fun.',
                 'Every student gets a tailored curriculum built around their specific needs. Ascend meets students where they are and builds a plan to take them further.',
                 'Every TOC Congress champion this decade, 2020 through 2026, has been part of Team Ascend. Name them: it lands harder than any adjective.',
                 'Growth doesn\'t stop at camp. Free Ascend Academy group coaching runs September through June, every year until graduation.',
                 'Ascend has the best coaching staff in the country and there isn\'t a close second.',
                 `Share your referral code (${code}). Students get $50 off and you get full credit for the referral.`,
-                'Financial aid is available for students with genuine need. No deserving student has ever been turned away.',
+                'Ascend gives out a ton of financial aid to students who need it and will do whatever it can to get them to camp. Families just need to reach out.',
               ].map((msg, i) => (
                 <div key={i} className="flex items-start gap-3 bg-white border border-gray-200 rounded-md p-4">
                   <span className="w-6 h-6 rounded-full bg-crimson text-white text-xs font-bold flex items-center justify-center shrink-0 mt-0.5">{i + 1}</span>
@@ -335,8 +351,6 @@ export default function Resources() {
                     { name: '2 Week – Residential with 1-on-1 Package (Limited to 10 students)', price: '$4,249.99', full: '$4,749.99', dates: 'July 11–25, 2027' },
                     { name: '2 Week – Residential for Summer \'27 & \'28 (~$3,250 per summer)', price: '$6,499.99', dates: 'July 11–25, 2027 + Summer 2028' },
                     { name: '1 Week – Residential', price: '$2,599.99', dates: 'July 11–18, 2027' },
-                    { name: '2 Week – Commuter', price: '$2,599.99', dates: 'July 11–25, 2027' },
-                    { name: '1 Week – Commuter', price: '$1,999.99', dates: 'July 11–18, 2027' },
                   ].map((row) => (
                     <tr key={row.name} className={row.highlight ? 'bg-crimson-50' : 'bg-white'}>
                       <td className="px-4 py-3 text-gray-800 font-medium">
@@ -353,27 +367,27 @@ export default function Resources() {
                 </tbody>
               </table>
             </div>
-            <p className="text-xs text-gray-400 mt-3">Prices from the Ascend store, ascendspeech.org/ascend-store. Financial aid is available for students with demonstrated need: families can email info@ascendspeech.org.</p>
+            <p className="text-xs text-gray-400 mt-3">Prices from the Ascend store, ascendspeech.org/ascend-store. If cost comes up, don't pitch a cheaper option: send the family to us about financial aid at info@ascendspeech.org. We're happy to talk.</p>
           </Section>
 
           {/* Financial Aid */}
           <Section id="financial" title="Financial Aid">
             <p className="text-gray-600 leading-relaxed">
-              Ascend is committed to making sure that financial need is never the reason a deserving student misses out on camp.
-              Over the years, Ascend has provided over <strong>$125,000 in financial aid</strong>, and no student with genuine need has ever been turned away.
+              Ascend gives out a ton of financial aid to students who need it, and will do whatever it can to get a student to camp.
+              Over the years, Ascend has provided over <strong>$125,000 in financial aid</strong>. Cost should never be the reason a student doesn't come.
             </p>
             <div className="mt-5 bg-navy-50 border border-navy-100 rounded-md p-4">
               <p className="text-sm font-semibold text-navy mb-1">What to say when cost comes up:</p>
               <p className="text-sm text-ink-soft italic leading-relaxed">
-                "If cost is genuinely a concern for your family, please reach out. Ascend has financial aid available and no student with real need has ever been turned away."
+                "If cost is a concern at all, please reach out to us. Ascend gives out a ton of financial aid and will do whatever we can to get [student] to camp. We're happy to talk."
               </p>
             </div>
             <div className="mt-5 space-y-2">
               {[
                 'Raise it when a student or family signals that cost is a concern.',
-                'Be straightforward: Ascend has helped students with genuine financial need over the years.',
+                'Be upfront: Ascend gives out a lot of aid, and a family should never rule camp out over cost before talking to us.',
                 'Direct families to contact Ascend leadership directly. Do not quote specific dollar amounts or aid levels yourself.',
-                'Encourage early registration regardless, since pricing increases over time.',
+                
                 'Financial aid is a private matter, so please ask students receiving aid not to disclose this to others.',
               ].map((item, i) => (
                 <div key={i} className="flex items-start gap-2 text-sm text-gray-600">
@@ -416,8 +430,8 @@ export default function Resources() {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {[
                 { label: 'Who can attend', value: 'Students entering 6th–12th grade in fall 2027.' },
-                { label: 'Getting there (California)', value: 'Fly into Sacramento (SMF). Arrive July 11 between 9am and 3pm; a shuttle runs that day for $60 each way.' },
-                { label: 'Going home', value: '1-week campers leave July 18 (no shuttle). 2-week campers leave July 25, with a shuttle for flights after 10am.' },
+                { label: 'Getting there (California)', value: 'Fly into Sacramento (SMF) and arrive July 11 between 9am and 3pm. Ascend offers a shuttle service from the airport.' },
+                { label: 'Going home', value: '1-week campers leave July 18. 2-week campers leave July 25, with the shuttle service for flights after 10am.' },
                 { label: 'Refunds and deferrals', value: 'No refunds, but a family can defer to the next summer by May 31 if a conflict comes up.' },
                 { label: 'Families with questions', value: 'Email info@ascendspeech.org or book a call with the Ascend team.' },
                 { label: 'How you get credit', value: 'The family enters your code at checkout. No code, no credit, so always share it. Your dashboard shows each enrollment and what you\'re owed.' },
@@ -445,8 +459,8 @@ export default function Resources() {
                   a: 'Absolutely. Ascend has labs tailored to every level of experience, from students who have never given a Congress speech to those competing regularly on the national circuit. The camp experience is designed to meet students exactly where they are. Your lab placement is based on your current skill level, not a minimum bar you have to clear. Many of Ascend\'s most improved students came in with little to no experience.',
                 },
                 {
-                  q: 'Should my student do Ascend California, Ascend Florida, or Ascend Online?',
-                  a: 'Ascend California is the flagship summer experience and has the most Congressional Debate coaches of any camp in the country. If a student is able to attend either in-person camp, Ascend strongly recommends doing so. The in-person experience (daily mock rounds, one-on-one sessions, community, and full immersion) is significantly more impactful than an online format. Ascend Florida (June 25 – July 9, 2027, Lynn University) brings the same program to the East Coast, and Ascend Online (June 26 – July 10, from $699.99) is a great option for students who cannot travel, but in-person is the gold standard.',
+                  q: 'Should my student do Ascend California or Ascend Florida?',
+                  a: 'Ascend California is the flagship summer experience and has the most Congressional Debate coaches of any camp in the country. Ascend Florida (June 25 to July 9, 2027, Lynn University) brings the same program and coaching to the East Coast. Either way, students get daily mock rounds, one-on-one time with coaches, and a camp that\'s a ton of fun outside of rounds.',
                 },
               ].map((item) => (
                 <FAQItem key={item.q} question={item.q} answer={item.a} />
@@ -542,25 +556,17 @@ function TrackCard({ number, title, subtitle, color, numberColor, why, how, work
   );
 }
 
-function ScriptCard({ label, labelColor, script }) {
-  const [copied, setCopied] = useState(false);
-  function copy() {
-    navigator.clipboard.writeText(script);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
-  }
+function PointsCard({ label, points }) {
   return (
-    <div className="bg-white border border-gray-200 rounded-md p-5">
-      <div className="flex items-center justify-between mb-3">
-        <span className={`text-xs font-semibold px-2 py-1 rounded-full ${labelColor}`}>{label}</span>
-        <button
-          onClick={copy}
-          className="text-xs text-gray-400 hover:text-crimson transition flex items-center gap-1"
-        >
-          {copied ? 'Copied' : 'Copy'}
-        </button>
-      </div>
-      <p className="text-sm text-gray-700 leading-relaxed italic">{script}</p>
+    <div className="bg-white border border-gray-200 rounded-md p-5 border-l-[3px] border-l-crimson">
+      <p className="eyebrow mb-3">{label}</p>
+      <ul className="space-y-2">
+        {points.map((p, i) => (
+          <li key={i} className="flex items-start gap-2 text-sm text-gray-700 leading-relaxed">
+            <span className="text-crimson mt-0.5 shrink-0">•</span><span>{p}</span>
+          </li>
+        ))}
+      </ul>
     </div>
   );
 }

@@ -13,7 +13,7 @@ const QUICK = [
   { q: 'What does my code do?', a: 'Families save $50 at checkout, and you get the credit for the enrollment.' },
   { q: 'When do I get paid?', a: '"Owed" on your commission card means a family enrolled with your code and your payment hasn\'t gone out yet. Ascend pays by Zelle.' },
   { q: 'A family is interested. Now what?', a: 'Send them the hand-off message in your Share kit. It has the link to book a call with the Ascend team. Then mark them "Connected with Ascend Admin".' },
-  { q: 'Where are the scripts?', a: 'The Playbook tab has every camp, objection answers, and messages for students and parents.' },
+  { q: 'What do I say to families?', a: 'The Playbook tab has every camp, objection answers, and talking points for students and parents.' },
 ];
 
 // "Ask for help": a question box that emails the Ascend team, with the

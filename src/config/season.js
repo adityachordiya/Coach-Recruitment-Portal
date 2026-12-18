@@ -25,7 +25,6 @@ export const SEASON = {
   keyDates: [
     { date: '2026-12-25', label: 'Early registration ends' },
     { date: '2027-06-25', label: 'Ascend Florida starts (Lynn University)' },
-    { date: '2027-06-26', label: 'Ascend Online starts' },
     { date: '2027-07-11', label: 'Ascend California and Interp start (University of the Pacific)' },
   ],
 };
@@ -37,7 +36,7 @@ export const PROGRAMS = [
     name: 'Ascend California',
     where: 'Residential · Stockton, CA',
     when: 'July 11–25, 2027',
-    blurb: 'Our flagship two-week residential camp, the premier Congressional Debate experience in the country.',
+    blurb: 'Our flagship two-week residential camp, the largest Congressional Debate camp in the country.',
     url: 'https://www.ascendspeech.org/ascend-california-overview',
   },
   {
@@ -53,13 +52,6 @@ export const PROGRAMS = [
     when: 'June 25 – July 9, 2027',
     blurb: 'The same curriculum and coaching on the East Coast.',
     url: 'https://www.ascendspeech.org/ascend-florida-overview',
-  },
-  {
-    name: 'Ascend Online',
-    where: 'Online · Anywhere',
-    when: 'June 26 – July 10, 2027',
-    blurb: 'Train with national-champion coaches from anywhere.',
-    url: 'https://www.ascendspeech.org/ascend-online-overview',
   },
 ];
 

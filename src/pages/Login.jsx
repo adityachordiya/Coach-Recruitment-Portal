@@ -79,7 +79,7 @@ export default function Login() {
             {[
               'Log every family you talk to',
               'See what you have earned in referrals',
-              'Scripts, pricing and camp details in one place',
+              'Talking points and camp details in one place',
             ].map((item) => (
               <div key={item} className="flex items-center gap-3">
                 <span className="w-4 h-px bg-crimson-light shrink-0" />

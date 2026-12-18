@@ -37,7 +37,7 @@ const PEOPLE = [
   ['Priya Raman',    'Mission San Jose',  '11th', [[12, 'Instagram DM', 'Reached Out', ''], [6, 'Text', 'Interested', 'Asked about Interp']], { student_phone: '(555) 410-2290', parent_email: 'raman.family@example.com' }],
   ['Sam Whitaker',   'Lincoln HS',        '10th', [[9, 'Instagram DM', 'Reached Out', 'Teammate of Maya']], {}],
   ['Lucia Fernández','Bellarmine',        '12th', [[15, 'Email', 'Reached Out', ''], [8, 'Email', 'No Response', '']], { parent_email: 'lfernandez@example.com' }],
-  ['Kai Nakamura',   'Monta Vista',       '8th',  [[5, 'Text', 'Reached Out', 'Younger brother of a former student'], [4, 'Text', 'Interested', 'Middle school, asked about Online']], { parent_name: 'Ken Nakamura', parent_phone: '(555) 778-1020' }],
+  ['Kai Nakamura',   'Monta Vista',       '8th',  [[5, 'Text', 'Reached Out', 'Younger brother of a former student'], [4, 'Text', 'Interested', 'Middle school, asked about Florida']], { parent_name: 'Ken Nakamura', parent_phone: '(555) 778-1020' }],
   ['Ava Brooks',     'Harker',            '10th', [[3, 'Instagram DM', 'Reached Out', '']], {}],
   ['Noah Adeyemi',   'James Logan',       '9th',  [[2, 'In Person', 'Reached Out', 'Club fair'], [1, 'Phone Call', 'Connected with Ascend Admin', 'Talking with Ascend this week']], { student_phone: '(555) 650-4411' }],
   ['Grace Liu',      'Saratoga HS',       '11th', [[22, 'Instagram DM', 'Reached Out', ''], [14, 'Text', 'Not Interested', 'Doing a research program']], {}],

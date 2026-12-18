@@ -1,8 +1,11 @@
+import { isDemo, demoRequest } from './demo';
+
 function getToken() {
   return localStorage.getItem('token');
 }
 
 async function request(path, options = {}) {
+  if (isDemo()) return demoRequest(path, options);
   const token = getToken();
   const headers = {
     'Content-Type': 'application/json',

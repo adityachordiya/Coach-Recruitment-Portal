@@ -58,11 +58,27 @@ Set these in Vercel's project settings (Production/Preview/Development) and loca
 | `RESEND_API_KEY` | API key from [resend.com](https://resend.com/api-keys). Sends invites, password resets, recruit-page requests and the weekly digest. If it's missing or rejected, invites still work: the owner gets the setup link to copy. |
 | `OWNER_EMAILS` | Comma-separated emails for the weekly digest and recruit-page requests, e.g. `a@ascendspeech.org,b@ascendspeech.org` |
 | `BREVO_API_KEY` | Optional. Fallback sender if Resend fails. |
+| `HELP_EMAIL` | Optional. Where "Ask for help" questions go. Defaults to Aditya's address. |
 | `PORTAL_URL` | Optional. The portal's public address for links in emails (e.g. `https://coaches.ascendspeech.org`). Defaults to the request's host. |
 
 ### Season settings
 
 What coaches see about the season (goal, bonus tiers, key dates) and what families see on a coach's recruit page (`/r/<code>`) live in `src/config/season.js`. Lines marked `DECIDE` are Ascend's call; the dashboard hides the goal and tiers until they're filled in.
+
+### The game layer
+
+Points, levels and missions live in `src/lib/game.js` and are computed from the coach's own outreach rows, so nothing extra is stored.
+
+- **XP:** +10 a new prospect, +5 a follow-up, +15 a prospect who reaches Interested, +25 a family handed off to Ascend, +100 an enrollment with the coach's code. Nine levels, Freshman Rep to Hall of Fame.
+- **Weekly missions:** three a week, reset Monday (one for new prospects, one for follow-ups, one stretch that rotates). A week with all three done is a perfect week.
+- **Team board:** this week's actions (everyone starts at zero on Monday) or season XP. `/api/coach/leaderboard` returns the counts XP is scored from; keep its SQL in step with `countsFromBoard` in `game.js`.
+- **Activity:** a 12-week heatmap of days with something logged.
+
+"Ask for help" (in the top bar and the dashboard's side rail) emails the question to `HELP_EMAIL` with the coach as reply-to, through `POST /api/coach/me`.
+
+### Demo
+
+`/demo` is the dashboard with made-up data and no server (`src/lib/demo.js`): handy for showing a new hire what they get, or checking a design change without an account. Nothing there is saved or sent.
 
 ### Vercel function count
 
@@ -154,6 +170,8 @@ The `vercel.json` configures:
 | Method | Path | Auth | Description |
 |---|---|---|---|
 | GET | `/api/coach/me` | Coach/Owner | Current coach profile + referral code |
+| POST | `/api/coach/me` | Coach | `{ action: 'help', topic, message, urgent }`: emails the question to `HELP_EMAIL`, reply-to the coach |
+| GET | `/api/coach/leaderboard` | Coach/Owner | Every coach's counts for the team board and XP |
 | GET | `/api/coach/referrals` | Coach/Owner | Referral count + list |
 | GET | `/api/coach/outreach` | Coach/Owner | Outreach log entries |
 | POST | `/api/coach/outreach` | Coach/Owner | Log a new outreach entry |

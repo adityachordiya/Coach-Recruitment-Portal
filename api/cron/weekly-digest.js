@@ -48,7 +48,7 @@ module.exports = async function handler(req, res) {
     }
 
     const formatDate = (d) =>
-      d ? new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '—';
+      d ? new Date(d).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : 'n/a';
     const formatDollars = (cents) => `$${(cents / 100).toFixed(0)}`;
 
     const totalOutreachWeek  = coaches.reduce((s, c) => s + parseInt(c.outreach_this_week, 10), 0);
@@ -64,8 +64,8 @@ module.exports = async function handler(req, res) {
       const outW = parseInt(c.outreach_this_week, 10);
       const stats = refData ? getReferrerStats(refData, c.referral_code) : null;
       const refTotal = stats?.stats.redemption_count ?? 0;
-      const earned   = stats ? formatDollars(stats.stats.earned_cents) : '—';
-      const balance  = stats ? formatDollars(stats.stats.balance_cents) : '—';
+      const earned   = stats ? formatDollars(stats.stats.earned_cents) : 'n/a';
+      const balance  = stats ? formatDollars(stats.stats.balance_cents) : 'n/a';
       const rowBg    = outW > 0 ? '#fff' : '#fafafa';
 
       return `
@@ -79,7 +79,7 @@ module.exports = async function handler(req, res) {
             <span style="font-size: 16px; font-weight: 700; color: ${refTotal > 0 ? '#D4A017' : '#6b7280'};">${refTotal}</span>
           </td>
           <td style="padding: 12px 16px; text-align: center; color: #374151;">${earned}</td>
-          <td style="padding: 12px 16px; text-align: center; color: ${balance !== '—' && balance !== '$0' ? '#A51C30' : '#6b7280'};">${balance}</td>
+          <td style="padding: 12px 16px; text-align: center; color: ${balance !== 'n/a' && balance !== '$0' ? '#A51C30' : '#6b7280'};">${balance}</td>
           <td style="padding: 12px 16px; color: #6b7280; font-size: 13px;">${formatDate(c.last_active)}</td>
         </tr>`;
     }).join('');
@@ -93,7 +93,7 @@ module.exports = async function handler(req, res) {
           <div style="background: #A51C30; padding: 24px 32px;">
             <div style="font-size: 22px; font-weight: 700; color: #fff;">Ascend Coach Portal</div>
             <div style="font-size: 14px; color: rgba(255,255,255,0.8); margin-top: 4px;">
-              Weekly Digest — ${formatDate(weekAgo)} to ${formatDate(now)}
+              Weekly Digest: ${formatDate(weekAgo)} to ${formatDate(now)}
             </div>
           </div>
 
@@ -140,7 +140,7 @@ module.exports = async function handler(req, res) {
     await resend.emails.send({
       from: 'Ascend Coach Portal <noreply@ascendspeech.org>',
       to: ownerEmails,
-      subject: `Coach Weekly Digest — ${formatDate(weekAgo)} to ${formatDate(now)}`,
+      subject: `Coach Weekly Digest: ${formatDate(weekAgo)} to ${formatDate(now)}`,
       html,
     });
 

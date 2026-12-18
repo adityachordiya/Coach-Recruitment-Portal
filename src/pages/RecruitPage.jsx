@@ -69,7 +69,7 @@ export default function RecruitPage() {
   if (state === 'missing') {
     return (
       <div className="min-h-screen flex flex-col items-center justify-center px-6 text-center">
-        <img src="/mascot.png" alt="" className="w-12 h-12 object-contain mb-4" />
+        <img src="/logo.png" alt="Ascend Speech &amp; Debate" className="h-24 w-auto mb-6" />
         <h1 className="font-display text-2xl font-semibold">This link isn't active</h1>
         <p className="text-ink-muted mt-2 max-w-sm">
           You can still learn about Ascend's summer camps on our website.
@@ -86,13 +86,10 @@ export default function RecruitPage() {
       {/* Hero */}
       <header
         className="text-white"
-        style={{ background: `radial-gradient(120% 90% at 100% 0%, rgba(189,31,46,0.55) 0%, rgba(189,31,46,0) 60%), linear-gradient(180deg, rgba(21,23,27,0.82) 0%, rgba(21,23,27,0.94) 100%), url('/photo-students-smiling.jpg') center 40%/cover no-repeat` }}
+        style={{ background: `linear-gradient(180deg, rgba(0,0,0,0.35) 0%, rgba(0,0,0,0.72) 100%), url('/photo-students-smiling.jpg') center 40%/cover no-repeat` }}
       >
         <div className="max-w-5xl mx-auto px-5 sm:px-8 py-10 sm:py-16">
-          <div className="flex items-center gap-3">
-            <img src="/mascot.png" alt="" className="w-9 h-9 object-contain" />
-            <p className="font-display font-semibold text-lg">Ascend Speech & Debate</p>
-          </div>
+          <img src="/logo-white.png" alt="Ascend Speech &amp; Debate" className="h-20 sm:h-24 w-auto" />
           <h1 className="font-display text-3xl sm:text-5xl font-semibold leading-tight tracking-tight mt-8 max-w-3xl text-balance">
             {coach.first_name} invited you to train with Ascend this summer
           </h1>
@@ -101,7 +98,7 @@ export default function RecruitPage() {
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-3">
             <a className="btn-primary px-5 py-3" href="#reach-out">Have Ascend reach out</a>
-            <a className="inline-flex items-center gap-1.5 px-5 py-3 rounded-lg border border-white/30 text-white font-semibold hover:bg-white/10" href={CALENDLY_URL} target="_blank" rel="noreferrer">
+            <a className="inline-flex items-center gap-1.5 px-5 py-3 rounded-md border border-white/40 text-white font-semibold hover:bg-white/10" href={CALENDLY_URL} target="_blank" rel="noreferrer">
               <Icon name="calendar" /> Book a free info call
             </a>
           </div>

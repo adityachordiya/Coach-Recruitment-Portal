@@ -57,15 +57,15 @@ export function xpFromCounts(c) {
 // Levels, named for the chamber the coaches teach. Each step is a little
 // longer than the last, so the first two come fast.
 export const LEVELS = [
-  { min: 0,    title: 'Freshman Rep',        emoji: '🎒' },
-  { min: 40,   title: 'Representative',      emoji: '🗳️' },
-  { min: 100,  title: 'Committee Member',    emoji: '📜' },
-  { min: 200,  title: 'Committee Chair',     emoji: '🪑' },
-  { min: 350,  title: 'Majority Whip',       emoji: '📣' },
-  { min: 550,  title: 'Majority Leader',     emoji: '🧭' },
-  { min: 800,  title: 'Presiding Officer',   emoji: '🔨' },
-  { min: 1100, title: 'Speaker of the House', emoji: '🏛️' },
-  { min: 1500, title: 'Hall of Fame',        emoji: '👑' },
+  { min: 0,    title: 'Freshman Rep' },
+  { min: 40,   title: 'Representative' },
+  { min: 100,  title: 'Committee Member' },
+  { min: 200,  title: 'Committee Chair' },
+  { min: 350,  title: 'Majority Whip' },
+  { min: 550,  title: 'Majority Leader' },
+  { min: 800,  title: 'Presiding Officer' },
+  { min: 1100, title: 'Speaker of the House' },
+  { min: 1500, title: 'Hall of Fame' },
 ];
 
 export function levelFor(xp) {

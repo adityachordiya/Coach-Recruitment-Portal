@@ -29,35 +29,29 @@ const EMPTY_FORM = {
 const NEXT_DATE = nextKeyDate();
 const CAMP_DATE = NEXT_DATE ? new Date(`${NEXT_DATE.date}T09:00:00`) : null;
 
+// Plain labels and line icons, earned ones in brand red.
 const BADGES = [
   // Outreach volume
-  { id: 'first_contact',    emoji: '🌱', label: 'First Contact',    desc: 'Log your first prospect',       color: 'bg-navy-50 ring-navy-100',  check: ({ p }) => p >= 1  },
-  { id: 'on_the_board',     emoji: '📣', label: 'On the Board',     desc: 'Reach 5 prospects',             color: 'bg-navy-50 ring-navy-100',   check: ({ p }) => p >= 5  },
-  { id: 'hustler',          emoji: '💪', label: 'Hustler',          desc: 'Reach 15 prospects',            color: 'bg-navy-50 ring-navy-100', check: ({ p }) => p >= 15 },
-  { id: 'all_star',         emoji: '🌟', label: 'All-Star',         desc: 'Reach 25 prospects',            color: 'bg-navy-50 ring-navy-100', check: ({ p }) => p >= 25 },
+  { id: 'first_contact',    icon: 'plus',    label: 'First prospect',  desc: 'Log your first prospect',          check: ({ p }) => p >= 1  },
+  { id: 'on_the_board',     icon: 'users',   label: '5 prospects',     desc: 'Reach 5 prospects',                check: ({ p }) => p >= 5  },
+  { id: 'hustler',          icon: 'users',   label: '15 prospects',    desc: 'Reach 15 prospects',               check: ({ p }) => p >= 15 },
+  { id: 'all_star',         icon: 'users',   label: '25 prospects',    desc: 'Reach 25 prospects',               check: ({ p }) => p >= 25 },
   // Streak
-  { id: 'on_fire',          emoji: '🔥', label: 'On Fire',          desc: '7-day outreach streak',         color: 'bg-crimson-50 ring-crimson-100', check: ({ s }) => s >= 7  },
-  { id: 'inferno',          emoji: '🌋', label: 'Inferno',          desc: '14-day outreach streak',        color: 'bg-crimson-50 ring-crimson-100',    check: ({ s }) => s >= 14 },
+  { id: 'on_fire',          icon: 'flame',   label: '7-day streak',    desc: 'Log outreach 7 days in a row',     check: ({ s }) => s >= 7  },
+  { id: 'inferno',          icon: 'flame',   label: '14-day streak',   desc: 'Log outreach 14 days in a row',    check: ({ s }) => s >= 14 },
   // Enrollments
-  { id: 'closer',           emoji: '🏅', label: 'Closer',           desc: 'Get your first enrollment',     color: 'bg-gold-50 ring-gold-100',  check: ({ r }) => r >= 1  },
-  { id: 'double_down',      emoji: '✌️',  label: 'Double Down',      desc: 'Get 2 enrollments',             color: 'bg-gold-50 ring-gold-100',  check: ({ r }) => r >= 2  },
-  { id: 'champion',         emoji: '🏆', label: 'Champion',         desc: 'Get 5 enrollments',             color: 'bg-gold-50 ring-gold-100', check: ({ r }) => r >= 5  },
-  { id: 'legend',           emoji: '👑', label: 'Legend',           desc: 'Get 10 enrollments',            color: 'bg-gold-50 ring-gold-100',check: ({ r }) => r >= 10 },
+  { id: 'closer',           icon: 'check',   label: '1 enrollment',    desc: 'Get your first enrollment',        check: ({ r }) => r >= 1  },
+  { id: 'double_down',      icon: 'check',   label: '2 enrollments',   desc: 'Get 2 enrollments',                check: ({ r }) => r >= 2  },
+  { id: 'champion',         icon: 'trophy',  label: '5 enrollments',   desc: 'Get 5 enrollments',                check: ({ r }) => r >= 5  },
+  { id: 'legend',           icon: 'trophy',  label: '10 enrollments',  desc: 'Get 10 enrollments',               check: ({ r }) => r >= 10 },
   // Methods
-  { id: 'email_master',     emoji: '📧', label: 'Email Master',     desc: 'Send your first email follow-up', color: 'bg-violet-50 ring-violet-100',    check: ({ emails }) => emails >= 1 },
-  { id: 'social_butterfly', emoji: '🦋', label: 'Social Butterfly', desc: '10+ Instagram DMs sent',        color: 'bg-violet-50 ring-violet-100',   check: ({ dms }) => dms >= 10 },
+  { id: 'email_master',     icon: 'mail',    label: 'Email follow-up', desc: 'Send your first email follow-up',  check: ({ emails }) => emails >= 1 },
+  { id: 'social_butterfly', icon: 'send',    label: '10 DMs',          desc: 'Send 10 Instagram DMs',            check: ({ dms }) => dms >= 10 },
   // The game layer (src/lib/game.js)
-  { id: 'handoff_hero',     emoji: '🤝', label: 'Hand-off Hero',    desc: 'Hand 3 families off to Ascend', color: 'bg-emerald-50 ring-emerald-100', check: ({ handoffs }) => handoffs >= 3 },
-  { id: 'perfect_week',     emoji: '⭐', label: 'Perfect Week',     desc: 'Finish every weekly mission',   color: 'bg-gold-50 ring-gold-100',  check: ({ perfect }) => perfect >= 1 },
-  { id: 'whip',             emoji: '📣', label: 'Whip',             desc: 'Reach level 5, Majority Whip',  color: 'bg-navy-50 ring-navy-100',  check: ({ lvl }) => lvl >= 5 },
-  { id: 'speaker',          emoji: '🏛️', label: 'Speaker',          desc: 'Reach level 8, Speaker of the House', color: 'bg-gold-50 ring-gold-100', check: ({ lvl }) => lvl >= 8 },
-];
-
-// Pre-computed bristle angles & lengths for the broomstick — deterministic so no flicker on re-render
-const BRISTLES = [
-  { a: -58, l: 22 }, { a: -46, l: 27 }, { a: -34, l: 30 }, { a: -22, l: 28 },
-  { a: -11, l: 32 }, { a:  -2, l: 26 }, { a:   7, l: 31 }, { a:  18, l: 29 },
-  { a:  29, l: 32 }, { a:  41, l: 27 }, { a:  52, l: 24 }, { a:  61, l: 20 },
+  { id: 'handoff_hero',     icon: 'reply',   label: '3 hand-offs',     desc: 'Hand 3 families off to Ascend',    check: ({ handoffs }) => handoffs >= 3 },
+  { id: 'perfect_week',     icon: 'target',  label: 'Perfect week',    desc: 'Finish every weekly mission',      check: ({ perfect }) => perfect >= 1 },
+  { id: 'whip',             icon: 'star',    label: 'Level 5',         desc: 'Reach level 5, Majority Whip',     check: ({ lvl }) => lvl >= 5 },
+  { id: 'speaker',          icon: 'star',    label: 'Level 8',         desc: 'Reach level 8, Speaker of the House', check: ({ lvl }) => lvl >= 8 },
 ];
 
 const INACTIVE_STATUSES = ['Enrolled', 'Not Interested'];
@@ -164,7 +158,7 @@ function greeting() {
 const fmtUsd = (n) => `$${(n ?? 0).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}`;
 
 function formatDate(str) {
-  if (!str) return '—';
+  if (!str) return 'n/a';
   return new Date(str).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
 }
 
@@ -184,18 +178,11 @@ function calculateStreak(outreach) {
   return streak;
 }
 
-function fireConfetti(type = 'default') {
-  if (type === 'referral') {
-    // Gold burst for referral
-    confetti({ particleCount: 120, spread: 80, origin: { y: 0.6 },
-      colors: ['#B8892B', '#D4A63F', '#F4EAD2', '#fff', '#BD1F2E'] });
-  } else {
-    // Crimson + gold shower for milestone
-    confetti({ particleCount: 80, angle: 60, spread: 70, origin: { x: 0 },
-      colors: ['#BD1F2E', '#B8892B', '#fff'] });
-    confetti({ particleCount: 80, angle: 120, spread: 70, origin: { x: 1 },
-      colors: ['#BD1F2E', '#B8892B', '#fff'] });
-  }
+// One short burst in brand colors, kept for the moments that matter: an
+// enrollment, a new level, a perfect week. Smaller wins get a toast only.
+const CONFETTI_COLORS = ['#BC1E2D', '#15171B', '#FFFFFF'];
+function fireConfetti() {
+  confetti({ particleCount: 70, spread: 70, origin: { y: 0.5 }, colors: CONFETTI_COLORS, disableForReducedMotion: true });
 }
 
 function buildGmailUrl(prospect, user) {
@@ -205,17 +192,17 @@ function buildGmailUrl(prospect, user) {
 
   const greeting = [latest.contact_name, latest.parent_name].filter(Boolean).join(' and ');
 
-  const subject = encodeURIComponent('Following up — Ascend Speech & Debate 2027');
+  const subject = encodeURIComponent('Following up: Ascend Speech & Debate 2027');
 
   const body = encodeURIComponent(
     `Hi ${greeting},\n\n` +
     `My name is ${user.first_name} ${user.last_name}, and I'm a coach at Ascend Speech & Debate. ` +
     `I wanted to personally follow up about our summer camp at the University of the Pacific, July 11–25, 2027.\n\n` +
-    `Ascend is the #1 Congressional Debate camp in the country — every TOC winner this decade has been part of our program. ` +
+    `Ascend is the #1 Congressional Debate camp in the country. Every TOC winner this decade has been part of our program. ` +
     `I genuinely think you'd thrive here.\n\n` +
     `You can use my referral code ${user.referral_code} at checkout to save $50:\n` +
     `https://www.ascendspeech.org/ascend-store\n\n` +
-    `Happy to answer any questions — just reply to this email!\n\n` +
+    `Happy to answer any questions, just reply to this email!\n\n` +
     `${user.first_name} ${user.last_name}\n` +
     `Ascend Speech & Debate Coach`
   );
@@ -280,15 +267,6 @@ export default function Dashboard() {
   const [confirmDelete,  setConfirmDelete]  = useState(null);
   const [deleting,       setDeleting]       = useState(false);
 
-  // Bird flight state
-  const [birdFlying,  setBirdFlying]  = useState(false);
-  const [birdDisplay, setBirdDisplay] = useState({ x: 0, y: 0, angle: 0, flipped: false, speed: 0 });
-  const birdPosRef    = useRef({ x: 0, y: 0 });
-  const birdTargetRef = useRef({ x: 0, y: 0 });
-  const birdRafRef    = useRef(null);
-  const birdTimerRef  = useRef(null);
-  const birdStopRef   = useRef(null);
-  const prevBirdPos   = useRef({ x: 0, y: 0 });
 
   const prevReferralCount = useRef(null);
   const milestoneShown    = useRef(false);
@@ -349,20 +327,19 @@ export default function Dashboard() {
       milestoneShown.current = true;
       localStorage.setItem(key, '1');
       setTimeout(() => {
-        fireConfetti('milestone');
-        setMilestone('🎉 5 prospects reached! Keep it up!');
+        setMilestone('5 prospects logged.');
         setTimeout(() => setMilestone(null), 4000);
       }, 500);
     }
   }, [prospectCount, loadingData, user]);
 
-  // Confetti: new referral enrolled
+  // New referral enrolled
   useEffect(() => {
     if (loadingData || referrals === null) return;
     const current = referrals.total ?? 0;
     if (prevReferralCount.current !== null && current > prevReferralCount.current) {
-      fireConfetti('referral');
-      setMilestone(`🏆 New referral enrolled! You're on fire!`);
+      fireConfetti();
+      setMilestone('A family enrolled with your code.');
       setTimeout(() => setMilestone(null), 4000);
     }
     prevReferralCount.current = current;
@@ -399,7 +376,7 @@ export default function Dashboard() {
     if (seen && level.number > seen) {
       setTimeout(() => {
         setLevelUp(level);
-        confetti({ particleCount: 200, spread: 140, origin: { y: 0.35 }, colors: ['#BD1F2E', '#B8892B', '#D4A63F', '#fff'] });
+        fireConfetti();
       }, 600);
     }
     if (level.number !== seen) localStorage.setItem(key, String(level.number));
@@ -419,12 +396,10 @@ export default function Dashboard() {
     const allDone = done.length === missions.length;
     setTimeout(() => {
       if (allDone) {
-        fireConfetti('referral');
-        setTimeout(() => fireConfetti('milestone'), 350);
-        setMilestone('⭐ Perfect week! Every mission done.');
+        fireConfetti();
+        setMilestone('Perfect week: every mission done.');
       } else {
-        confetti({ particleCount: 90, spread: 90, origin: { y: 0.45 }, colors: ['#10B981', '#BD1F2E', '#fff'] });
-        setMilestone(`✅ Mission done: ${missions.find((m) => m.id === fresh[0]).title}`);
+        setMilestone(`Mission done: ${missions.find((m) => m.id === fresh[0]).title}`);
       }
       setTimeout(() => setMilestone(null), 4000);
     }, 700);
@@ -446,15 +421,14 @@ export default function Dashboard() {
     [badgeStats]
   );
 
-  // Fire confetti on new badge unlock
+  // A toast on a new badge
   useEffect(() => {
     if (loadingData) return;
     if (prevEarnedBadges.current === null) { prevEarnedBadges.current = earnedBadges; return; }
     const newOnes = earnedBadges.filter(id => !prevEarnedBadges.current.includes(id));
     if (newOnes.length > 0) {
       const badge = BADGES.find(b => b.id === newOnes[0]);
-      confetti({ particleCount: 160, spread: 120, origin: { y: 0.4 }, colors: ['#BD1F2E', '#B8892B', '#fff'] });
-      setMilestone(`${badge.emoji} Badge unlocked: ${badge.label}!`);
+      setMilestone(`Badge earned: ${badge.label}`);
       setTimeout(() => setMilestone(null), 4000);
     }
     prevEarnedBadges.current = earnedBadges;
@@ -504,70 +478,6 @@ export default function Dashboard() {
       setDeleting(false);
     }
   }
-
-  function launchBird() {
-    if (birdFlying) return;
-    setBirdFlying(true);
-
-    const colors = ['#BD1F2E', '#B8892B', '#fff', '#FBE4E6'];
-    confetti({ particleCount: 80, spread: 100, origin: { y: 0.5 }, colors });
-
-    const W = window.innerWidth, H = window.innerHeight;
-    const startX = W / 2, startY = H / 2;
-    birdPosRef.current  = { x: startX, y: startY };
-    prevBirdPos.current = { x: startX, y: startY };
-
-    function newTarget() {
-      birdTargetRef.current = {
-        x: 100 + Math.random() * (W - 240),
-        y: 80  + Math.random() * (H - 200),
-      };
-    }
-    newTarget();
-    birdTimerRef.current = setInterval(newTarget, 1400);
-
-    function animate() {
-      const cur = birdPosRef.current;
-      const tgt = birdTargetRef.current;
-
-      // Smooth lerp — gives natural curved arcs between waypoints
-      const lerp = 0.055;
-      const nx = cur.x + (tgt.x - cur.x) * lerp;
-      const ny = cur.y + (tgt.y - cur.y) * lerp;
-
-      const vx = nx - prevBirdPos.current.x;
-      const vy = ny - prevBirdPos.current.y;
-      const speed = Math.sqrt(vx * vx + vy * vy);
-
-      // Angle of travel → rotate image to match (Harry Potter lean)
-      // Clamp tilt so it doesn't go upside down
-      const rawAngle = Math.atan2(vy, Math.abs(vx)) * (180 / Math.PI);
-      const tiltAngle = Math.max(-35, Math.min(35, rawAngle));
-      const flipped   = vx < 0;
-
-      birdPosRef.current  = { x: nx, y: ny };
-      prevBirdPos.current = { x: nx, y: ny };
-
-      setBirdDisplay({ x: nx, y: ny, angle: tiltAngle, flipped, speed });
-      birdRafRef.current = requestAnimationFrame(animate);
-    }
-
-    birdRafRef.current = requestAnimationFrame(animate);
-
-    birdStopRef.current = setTimeout(() => {
-      clearInterval(birdTimerRef.current);
-      cancelAnimationFrame(birdRafRef.current);
-      setBirdFlying(false);
-      confetti({ particleCount: 120, spread: 120, origin: { y: 0.5 }, colors });
-    }, 6000);
-  }
-
-  // Cleanup bird on unmount
-  useEffect(() => () => {
-    clearInterval(birdTimerRef.current);
-    cancelAnimationFrame(birdRafRef.current);
-    clearTimeout(birdStopRef.current);
-  }, []);
 
   const sharedKey = `shared_code_${user?.referral_code}`;
   useEffect(() => { if (user?.referral_code) setHasShared(!!localStorage.getItem(sharedKey)); }, [sharedKey, user]);
@@ -632,7 +542,6 @@ export default function Dashboard() {
       setOutreach((prev) => [...prev, entry]);
       setForm(EMPTY_FORM);
       setShowAddForm(false);
-      fireConfetti('milestone');
     } catch (err) {
       setFormError(err.message);
     } finally {
@@ -670,7 +579,6 @@ export default function Dashboard() {
         parent_name: l.parent_name || '', parent_email: l.parent_email || '', parent_phone: l.parent_phone || '',
       });
       setOutreach((prev) => [...prev, entry]);
-      if (status === 'Interested' && l.status !== 'Interested') fireConfetti('milestone');
     } catch (err) {
       alert(err.message);
     } finally {
@@ -741,22 +649,22 @@ export default function Dashboard() {
   const myRank    = leaderboard.findIndex((c) => c.referral_code === user?.referral_code) + 1;
 
   const motivation  = (() => {
-    if (isLeader && (referrals?.total ?? 0) > 0) return "You're the #1 recruiter right now. Don't let anyone catch you! 👑";
+    if (isLeader && (referrals?.total ?? 0) > 0) return "You're first on the board right now.";
     if (myRank > 1 && leaderboard.length > 1) {
       const ahead = leaderboard[myRank - 2];
       const gap   = ahead.referral_count - (referrals?.total ?? 0);
-      if (gap <= 2 && gap > 0) return `Only ${gap} enrollment${gap !== 1 ? 's' : ''} behind #${myRank - 1}. Push! 🔥`;
+      if (gap <= 2 && gap > 0) return `Only ${gap} enrollment${gap !== 1 ? 's' : ''} behind #${myRank - 1}.`;
     }
-    if (streak >= 7)        return `${streak}-day streak — you're absolutely on fire 🔥`;
-    if (needFollowUpCount >= 4) return `${needFollowUpCount} prospects need a follow-up. Strike while it's hot! 📣`;
-    if (!loggedToday)       return "You haven't logged anyone today. One prospect can change everything! 🎯";
+    if (streak >= 7)        return `${streak} days in a row. Nice work.`;
+    if (needFollowUpCount >= 4) return `${needFollowUpCount} prospects are due a follow-up.`;
+    if (!loggedToday)       return "Nothing logged today yet.";
     const openMission = missions.find((m) => !m.done);
     if (openMission) {
       const n = openMission.goal - openMission.count;
       return `${n} more for this week's "${openMission.title}" mission.`;
     }
-    if (level.next) return `${level.toNext} XP to ${level.next.emoji} ${level.next.title}.`;
-    return "Hall of Fame. You're what Ascend is built on. 🏆";
+    if (level.next) return `${level.toNext} XP to ${level.next.title}.`;
+    return "Top level reached. Thank you for everything you bring to Ascend.";
   })();
 
   const weeklyStreak = useMemo(() => calculateWeeklyStreak(outreach), [outreach]);
@@ -831,95 +739,12 @@ export default function Dashboard() {
 
   return (
     <Layout>
-      {/* Flying broomstick + mascot overlay */}
-      {birdFlying && (
-        <div
-          style={{
-            position: 'fixed',
-            left: birdDisplay.x - 20,
-            top:  birdDisplay.y - 10,
-            width: 210,
-            height: 120,
-            zIndex: 9999,
-            pointerEvents: 'none',
-            transformOrigin: '140px 52px',
-            transform: `scaleX(${birdDisplay.flipped ? -1 : 1}) rotate(${birdDisplay.angle}deg)`,
-          }}
-        >
-          {/* Sparkle trail — these sit at the bristle/tail end so they trail correctly */}
-          <span className="broom-sparkle-1" style={{ position: 'absolute', left: -14, top: 55, fontSize: 13, userSelect: 'none' }}>✨</span>
-          <span className="broom-sparkle-2" style={{ position: 'absolute', left: -28, top: 72, fontSize: 10, userSelect: 'none' }}>⭐</span>
-          <span className="broom-sparkle-3" style={{ position: 'absolute', left:  -6, top: 82, fontSize: 9,  userSelect: 'none' }}>✨</span>
-
-          {/* Broomstick SVG */}
-          <svg
-            style={{ position: 'absolute', left: 0, top: 58 }}
-            width="210" height="65"
-            viewBox="0 0 210 65"
-            overflow="visible"
-          >
-            {/* Bristles — fanning out from the tail end */}
-            {BRISTLES.map(({ a, l }, i) => {
-              const rad = a * Math.PI / 180;
-              return (
-                <line key={i}
-                  x1="30" y1="22"
-                  x2={30 + Math.cos(rad) * l}
-                  y2={22 + Math.sin(rad) * l}
-                  stroke={i % 2 === 0 ? '#7B4A24' : '#4E2C0A'}
-                  strokeWidth="2.2"
-                  strokeLinecap="round"
-                />
-              );
-            })}
-
-            {/* Shaft — subtle shadow layer first */}
-            <path d="M30 23 L200 16" stroke="#2D1005" strokeWidth="11" strokeLinecap="round" opacity="0.2"/>
-            {/* Shaft — base wood colour */}
-            <path d="M30 22 L200 15" stroke="#9B6535" strokeWidth="8"  strokeLinecap="round"/>
-            {/* Shaft — highlight */}
-            <path d="M35 19 L200 12" stroke="#C89A56" strokeWidth="3"  strokeLinecap="round" opacity="0.55"/>
-
-            {/* Leather grip bindings */}
-            {[98, 110, 122].map((x, i) => (
-              <rect key={i}
-                x={x} y="12" width="4" height="13" rx="2"
-                fill="#1F0A00" opacity="0.6"
-                transform={`rotate(-3 ${x + 2} 18)`}
-              />
-            ))}
-
-            {/* Gold accent ring */}
-            <ellipse cx="150" cy="17" rx="2.5" ry="6" fill="#D4A017" opacity="0.8" transform="rotate(-4 150 17)"/>
-
-            {/* Tip knot */}
-            <circle cx="198" cy="14" r="5" fill="#7B4A24" opacity="0.9"/>
-            <circle cx="198" cy="14" r="2.5" fill="#C89A56" opacity="0.7"/>
-          </svg>
-
-          {/* Mascot riding on the broom */}
-          <img
-            src="/mascot.png"
-            alt=""
-            style={{
-              position: 'absolute',
-              left: 95,
-              top: 0,
-              width: 95,
-              height: 95,
-              objectFit: 'contain',
-              filter: 'drop-shadow(0 6px 18px rgba(189,31,46,0.4))',
-            }}
-          />
-        </div>
-      )}
-
       <LevelUpModal level={levelUp} onClose={() => setLevelUp(null)} />
       <XpPop pop={xpPop} />
 
       {/* Milestone toast */}
       {milestone && (
-        <div role="status" className="fixed top-20 left-1/2 z-50 animate-toast bg-ink text-white text-sm font-semibold px-5 py-3 rounded-xl shadow-lift flex items-center gap-2 max-w-[92vw]">
+        <div role="status" className="fixed top-20 left-1/2 z-50 animate-toast bg-ink text-white text-sm font-semibold px-5 py-3 rounded-lg shadow-lift flex items-center gap-2 max-w-[92vw]">
           {milestone}
         </div>
       )}
@@ -927,7 +752,7 @@ export default function Dashboard() {
       {/* Delete Prospect Modal */}
       {confirmDelete && (
         <div className="fixed inset-0 bg-ink/50 backdrop-blur-sm flex items-center justify-center z-50 p-4">
-          <div role="dialog" aria-label="Delete prospect" className="bg-white rounded-2xl shadow-lift p-6 max-w-sm w-full">
+          <div role="dialog" aria-label="Delete prospect" className="bg-white rounded-lg shadow-lift p-6 max-w-sm w-full">
             <div className="w-11 h-11 rounded-full bg-crimson-50 text-crimson flex items-center justify-center mb-4">
               <Icon name="trash" className="w-5 h-5" />
             </div>
@@ -946,17 +771,10 @@ export default function Dashboard() {
       )}
 
       {/* Greeting band */}
-      <section className="relative overflow-hidden rounded-2xl bg-ink text-white mb-5 shadow-lift">
-        <div className="absolute inset-0 pointer-events-none"
-          style={{ background: 'radial-gradient(110% 150% at 100% 0%, rgba(189,31,46,0.62) 0%, rgba(189,31,46,0.14) 42%, rgba(189,31,46,0) 66%)' }} />
+      <section className="relative overflow-hidden rounded-lg bg-ink text-white mb-5 border-t-[3px] border-crimson">
         <div className="relative px-5 sm:px-8 py-6 sm:py-7 flex flex-col lg:flex-row lg:items-center gap-5 lg:gap-8">
           <div className="flex items-start gap-4 flex-1 min-w-0">
-            <img
-              src="/mascot.png"
-              alt="Ascend"
-              onClick={launchBird}
-              className={`w-14 h-14 object-contain hidden sm:block cursor-pointer shrink-0 hover:scale-110 transition-transform ${birdFlying ? 'opacity-0' : ''}`}
-            />
+            <img src="/logo-mark-white.png" alt="" className="h-14 w-auto hidden sm:block shrink-0 opacity-90" />
             <div className="min-w-0">
               <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-white/50">{greeting()}</p>
               <h1 className="font-display text-[30px] sm:text-[36px] font-semibold leading-[1.1] tracking-tight mt-1">
@@ -975,7 +793,7 @@ export default function Dashboard() {
               value={loggedToday ? 'Done' : '0 / 1'} sub="Log one prospect" />
             <HeroStat label="Streak" icon="flame"
               value={`${weeklyStreak} wk${weeklyStreak === 1 ? '' : 's'}`} sub={weeklyStreak ? 'Active weeks in a row' : 'Log one to start'} />
-            <HeroStat label="Level" emoji={level.emoji}
+            <HeroStat label="Level" icon="star"
               value={`Level ${level.number}`} sub={level.next ? `${level.toNext} XP to ${level.next.title}` : level.title} />
           </div>
         </div>
@@ -1084,18 +902,18 @@ export default function Dashboard() {
                     <span className="text-[11px] text-ink-muted mr-0.5">Done? Log it:</span>
                     <QuickChip busy={quickBusy === prospect.prospect_id + prospect.latest.status}
                       onClick={() => quickLog(prospect, prospect.latest.status, 'Followed up')}>
-                      Followed up <span className="text-gold-dark font-semibold">+5</span>
+                      Followed up <span className="text-crimson font-semibold">+5</span>
                     </QuickChip>
                     {prospect.latest.status !== 'Interested' && prospect.latest.status !== 'Connected with Ascend Admin' && (
                       <QuickChip busy={quickBusy === prospect.prospect_id + 'Interested'} tone="good"
                         onClick={() => quickLog(prospect, 'Interested', 'Said they\'re interested')}>
-                        They're interested <span className="font-semibold">🙌</span>
+                        They're interested
                       </QuickChip>
                     )}
                     {prospect.latest.status === 'Interested' && (
                       <QuickChip busy={quickBusy === prospect.prospect_id + 'Connected with Ascend Admin'} tone="good"
                         onClick={() => quickLog(prospect, 'Connected with Ascend Admin', 'Handed off to Ascend')}>
-                        Handed off to Ascend <span className="font-semibold">🤝</span>
+                        Handed off to Ascend
                       </QuickChip>
                     )}
                     <QuickChip busy={quickBusy === prospect.prospect_id + 'Not Interested'} muted
@@ -1150,7 +968,7 @@ export default function Dashboard() {
               </FormField>
               <FormField label="Grade">
                 <select value={form.grade} onChange={(e) => setForm({ ...form, grade: e.target.value })} className="input">
-                  <option value="">— Select grade —</option>
+                  <option value="">Select grade</option>
                   {GRADES.map((g) => <option key={g}>{g}</option>)}
                 </select>
               </FormField>
@@ -1356,7 +1174,7 @@ export default function Dashboard() {
 
                       {/* Contact details card */}
                       {(latest.student_email || latest.student_phone || latest.parent_name || latest.parent_email || latest.parent_phone) && (
-                        <div className="mt-4 mb-4 bg-white rounded-xl border border-black/[0.07] p-4 shadow-card">
+                        <div className="mt-4 mb-4 bg-white rounded-lg border border-black/[0.07] p-4 shadow-card">
                           <p className="eyebrow mb-3">Contact Details</p>
                           <div className="flex flex-wrap gap-x-6 gap-y-2 text-sm">
                             {latest.student_email && (
@@ -1404,7 +1222,7 @@ export default function Dashboard() {
                         {interactions.map((entry, idx) => (
                           <div key={entry.id}>
                             {editingId === entry.id ? (
-                              <div className="bg-white rounded-xl border border-black/[0.07] p-4 shadow-card">
+                              <div className="bg-white rounded-lg border border-black/[0.07] p-4 shadow-card">
                                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
                                   <FormField label="Status">
                                     <select value={editForm.status}
@@ -1475,7 +1293,7 @@ export default function Dashboard() {
                                     <div className="w-px flex-1 min-h-6 bg-gray-200 mt-1" />
                                   )}
                                 </div>
-                                <div className="flex-1 bg-white rounded-xl border border-black/[0.07] p-3 shadow-card">
+                                <div className="flex-1 bg-white rounded-lg border border-black/[0.07] p-3 shadow-card">
                                   <div className="flex items-center justify-between flex-wrap gap-2">
                                     <div className="flex items-center gap-2 flex-wrap">
                                       <StatusBadge status={entry.status} />
@@ -1500,7 +1318,7 @@ export default function Dashboard() {
 
                       {/* Log Follow-up Form */}
                       {followUpFor === prospect_id && (
-                        <form onSubmit={handleFollowUpSubmit} className="bg-white rounded-xl border border-black/[0.07] p-4 shadow-card">
+                        <form onSubmit={handleFollowUpSubmit} className="bg-white rounded-lg border border-black/[0.07] p-4 shadow-card">
                           <p className="eyebrow mb-3">New Interaction</p>
                           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
                             <FormField label="Contact Method">
@@ -1550,13 +1368,11 @@ export default function Dashboard() {
         <aside className="space-y-5 min-w-0 lg:col-start-2 lg:row-start-1 lg:row-span-2">
 
           {/* Code + share kit */}
-          <section className="relative overflow-hidden rounded-2xl bg-ink text-white p-5 shadow-lift">
-            <div className="absolute inset-0 pointer-events-none"
-              style={{ background: 'radial-gradient(100% 120% at 100% 0%, rgba(189,31,46,0.55) 0%, rgba(189,31,46,0) 60%)' }} />
+          <section className="relative overflow-hidden rounded-lg bg-ink text-white p-5 border-t-[3px] border-crimson">
             <div className="relative">
               <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-white/50">Your referral code</p>
               <div className="flex items-center justify-between gap-3 mt-2">
-                <span className="font-mono text-[26px] font-bold tracking-[0.14em]">{user?.referral_code || '—'}</span>
+                <span className="font-mono text-[26px] font-bold tracking-[0.14em]">{user?.referral_code || 'n/a'}</span>
                 <button onClick={copyCode}
                   className="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 transition-colors">
                   <Icon name={copied ? 'check' : 'copy'} className="w-3.5 h-3.5" />{copied ? 'Copied' : 'Copy'}
@@ -1747,10 +1563,10 @@ export default function Dashboard() {
                   <li key={r.key} className="text-center text-gray-300 text-xs leading-3 select-none" aria-hidden="true">···</li>
                 ) : (
                   <li key={r.key} className={`flex items-center gap-3 px-2.5 py-2 rounded-lg ${r.me ? 'bg-crimson-50 ring-1 ring-inset ring-crimson-100' : ''}`}>
-                    <span className={`w-5 text-center num text-sm font-semibold ${r.place <= 3 ? 'text-ink' : 'text-ink-muted'}`}>
-                      {r.place <= 3 && (boardView === 'season' ? r.xp > 0 : r.week > 0) ? ['🥇', '🥈', '🥉'][r.place - 1] : r.place}
+                    <span className={`w-6 h-6 shrink-0 rounded-full flex items-center justify-center num text-xs ${r.place <= 3 && (boardView === 'season' ? r.xp > 0 : r.week > 0) ? 'bg-crimson text-white' : 'text-ink-muted'}`}>
+                      {r.place}
                     </span>
-                    <span className="text-base leading-none" title={r.lvl.title} aria-hidden="true">{r.lvl.emoji}</span>
+                    <span className="text-[10px] font-semibold text-ink-muted tabular-nums w-8 shrink-0" title={r.lvl.title}>Lv {r.lvl.number}</span>
                     <span className={`flex-1 min-w-0 text-sm truncate ${r.me ? 'font-semibold text-ink' : 'text-ink-soft'}`}>
                       {r.me ? 'You' : shortName(r.first_name, r.last_name)}
                     </span>
@@ -1780,8 +1596,8 @@ export default function Dashboard() {
                   const isEarned = earnedBadges.includes(badge.id);
                   return (
                     <div key={badge.id} className="group relative flex flex-col items-center text-center">
-                      <div className={`w-11 h-11 rounded-full flex items-center justify-center text-xl ring-1 ring-inset ${isEarned ? badge.color : 'bg-gray-50 ring-gray-200'}`}>
-                        <span style={{ filter: isEarned ? '' : 'grayscale(1)', opacity: isEarned ? 1 : 0.3 }}>{badge.emoji}</span>
+                      <div className={`w-11 h-11 rounded-full flex items-center justify-center ring-1 ring-inset ${isEarned ? 'bg-crimson-50 text-crimson ring-crimson-200' : 'bg-gray-50 text-gray-300 ring-gray-200'}`}>
+                        <Icon name={badge.icon} className="w-5 h-5" />
                       </div>
                       <p className={`text-[10px] leading-tight mt-1.5 font-medium ${isEarned ? 'text-ink' : 'text-gray-400'}`}>{badge.label}</p>
                       <div className="pointer-events-none absolute bottom-full left-1/2 -translate-x-1/2 mb-2 z-20 hidden group-hover:flex flex-col items-center">
@@ -1824,7 +1640,7 @@ export default function Dashboard() {
       {shareOpen && (
         <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-ink/50 backdrop-blur-sm sm:p-4"
           onClick={(e) => { if (e.target === e.currentTarget) setShareOpen(false); }}>
-          <div role="dialog" aria-label="Share kit" className="bg-white w-full sm:max-w-lg rounded-t-2xl sm:rounded-2xl shadow-lift max-h-[90vh] overflow-y-auto">
+          <div role="dialog" aria-label="Share kit" className="bg-white w-full sm:max-w-lg rounded-t-2xl sm:rounded-lg shadow-lift max-h-[90vh] overflow-y-auto">
             <div className="flex items-start justify-between gap-3 px-5 sm:px-6 pt-5 pb-4 border-b border-gray-100 sticky top-0 bg-white">
               <div>
                 <h2 className="font-display text-xl font-semibold text-ink">Share kit</h2>
@@ -1836,7 +1652,7 @@ export default function Dashboard() {
             </div>
             <div className="px-5 sm:px-6 py-5 space-y-4">
               {templates.map((t) => (
-                <div key={t.id} className="rounded-xl border border-black/[0.08] overflow-hidden">
+                <div key={t.id} className="rounded-lg border border-black/[0.08] overflow-hidden">
                   <div className="flex items-center justify-between gap-2 px-4 py-2.5 bg-paper/70 border-b border-black/[0.06]">
                     <span className="inline-flex items-center gap-2 text-sm font-semibold text-ink"><Icon name={t.icon} className="w-4 h-4 text-ink-muted" />{t.label}</span>
                     <div className="flex gap-1.5">
@@ -1905,11 +1721,11 @@ function StageChip({ label, count, active, onClick, tone, muted }) {
   );
 }
 
-function HeroStat({ label, value, sub, icon, emoji, good }) {
+function HeroStat({ label, value, sub, icon, good }) {
   return (
-    <div className={`rounded-xl px-3 py-3 border ${good ? 'bg-emerald-400/10 border-emerald-300/25' : 'bg-white/[0.06] border-white/10'}`}>
+    <div className={`rounded-lg px-3 py-3 border ${good ? 'bg-emerald-400/10 border-emerald-300/25' : 'bg-white/[0.06] border-white/10'}`}>
       <p className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-[0.1em] text-white/50">
-        {emoji ? <span className="text-xs">{emoji}</span> : <Icon name={icon} className={`w-3 h-3 ${good ? 'text-emerald-300' : ''}`} />}
+        <Icon name={icon} className={`w-3 h-3 ${good ? 'text-emerald-300' : ''}`} />
         {label}
       </p>
       <p className="num text-white text-lg sm:text-xl font-semibold mt-1 leading-tight truncate">{value}</p>
@@ -1922,7 +1738,7 @@ function Money({ label, value, strong, loading }) {
   return (
     <div className={`rounded-lg px-2.5 py-2.5 ${strong ? 'bg-crimson-50 ring-1 ring-inset ring-crimson-100' : 'bg-paper/80'}`}>
       <p className={`text-[10px] font-semibold uppercase tracking-[0.06em] ${strong ? 'text-crimson' : 'text-ink-muted'}`}>{label}</p>
-      <p className={`num text-xl font-semibold mt-0.5 ${strong ? 'text-crimson' : 'text-ink'}`}>{loading ? '—' : fmtUsd(value)}</p>
+      <p className={`num text-xl font-semibold mt-0.5 ${strong ? 'text-crimson' : 'text-ink'}`}>{loading ? '…' : fmtUsd(value)}</p>
     </div>
   );
 }

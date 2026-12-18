@@ -85,7 +85,7 @@ module.exports = async function handler(req, res) {
       refData = await fetchReferralData();
     } catch (err) {
       console.error('Could not fetch referral data:', err.message);
-      // Continue without referral data — don't fail the whole request
+      // Continue without referral data; don't fail the whole request
     }
 
     const result = coaches.map((c) => {

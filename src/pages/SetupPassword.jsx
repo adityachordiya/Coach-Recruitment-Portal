@@ -53,23 +53,15 @@ export default function SetupPassword() {
       {/* Left panel */}
       <div
         className="hidden lg:flex lg:w-1/2 flex-col justify-between p-12 relative overflow-hidden"
-        style={{ background: `radial-gradient(120% 90% at 100% 0%, rgba(189,31,46,0.55) 0%, rgba(189,31,46,0) 60%), linear-gradient(180deg, rgba(21,23,27,0.82) 0%, rgba(21,23,27,0.94) 100%), url('/photo-students-smiling.jpg') center 40%/cover no-repeat` }}
+        style={{ background: `linear-gradient(180deg, rgba(21,23,27,0.55) 0%, rgba(21,23,27,0.85) 100%), url('/photo-students-smiling.jpg') center 40%/cover no-repeat` }}
       >
-        <div className="absolute inset-0 overflow-hidden pointer-events-none">
-          <div className="absolute -top-24 -right-24 w-96 h-96 rounded-full bg-white/[0.04]" />
-          <div className="absolute -bottom-32 -left-16 w-80 h-80 rounded-full bg-white/[0.04]" />
-        </div>
-        <div className="relative flex items-center gap-3">
-          <img src="/mascot.png" alt="" className="w-10 h-10 object-contain" />
-          <div>
-            <p className="font-display text-white font-semibold text-xl leading-none">Ascend</p>
-            <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-crimson-200 mt-1">Coach Portal</p>
-          </div>
+        <div className="relative">
+          <img src="/logo-white.png" alt="Ascend Speech &amp; Debate" className="h-24 w-auto" />
         </div>
         <div className="relative">
-          <h1 className="font-display text-[44px] font-semibold text-white leading-[1.08] tracking-tight">You're almost in.</h1>
+          <h1 className="font-display text-[44px] font-semibold text-white leading-[1.08] tracking-tight">Set up your account</h1>
           <p className="text-white/70 mt-4 text-lg leading-relaxed">
-            Set up your password to start tracking your recruiting and earning referral credits.
+            Choose a password, then you can start logging the families you bring to camp.
           </p>
         </div>
         <p className="relative text-white/40 text-xs">© 2026 Ascend Speech & Debate</p>
@@ -77,9 +69,9 @@ export default function SetupPassword() {
 
       {/* Right panel */}
       <div className="flex-1 flex flex-col justify-center items-center px-6 py-12 bg-paper">
-        <div className="lg:hidden flex items-center gap-2 mb-8">
-          <img src="/mascot.png" alt="" className="w-9 h-9 object-contain" />
-          <p className="font-display font-semibold text-ink text-lg">Ascend <span className="font-sans text-[11px] font-semibold uppercase tracking-[0.12em] text-crimson align-middle">Coach Portal</span></p>
+        <div className="lg:hidden flex flex-col items-center mb-8">
+          <img src="/logo.png" alt="Ascend Speech &amp; Debate" className="h-24 w-auto" />
+          <p className="mt-3 text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-muted">Coach Portal</p>
         </div>
 
         <div className="w-full max-w-sm">
@@ -88,10 +80,10 @@ export default function SetupPassword() {
             <p className="text-gray-500 text-sm mt-1">{isReset ? 'Then you go straight to your dashboard' : 'Choose a password to activate your account'}</p>
           </div>
 
-          <div className="card p-7 sm:p-8 shadow-lift">
+          <div className="card p-7 sm:p-8">
             <form onSubmit={handleSubmit} className="space-y-5">
               {error && (
-                <div className="bg-crimson-50 border border-crimson-100 text-crimson-dark text-sm px-4 py-3 rounded-lg flex items-start gap-2">
+                <div className="bg-crimson-50 border border-crimson-100 text-crimson-dark text-sm px-4 py-3 rounded-md flex items-start gap-2">
                   <svg className="w-4 h-4 mt-0.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
                     <path strokeLinecap="round" strokeLinejoin="round" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
                   </svg>

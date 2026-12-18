@@ -94,7 +94,7 @@ export default function RecruitPage() {
             {coach.first_name} invited you to train with Ascend this summer
           </h1>
           <p className="text-white/75 mt-4 text-base sm:text-lg max-w-2xl leading-relaxed">
-            The premier Congressional Debate camp in the country, with residential programs in California and Florida and a live online camp.
+            The largest Congressional Debate camp in the country, with residential camps in California and Florida.
           </p>
           <div className="mt-8 flex flex-wrap items-center gap-3">
             <a className="btn-primary px-5 py-3" href="#reach-out">Have Ascend reach out</a>

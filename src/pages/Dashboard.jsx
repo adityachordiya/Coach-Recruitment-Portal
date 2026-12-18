@@ -86,7 +86,7 @@ function shareTemplates(user) {
     { id: 'text', label: 'Text to a parent', icon: 'phone', text:
       `Hi, this is ${me}. I coach Congressional Debate at Ascend Speech & Debate. I think your student would get a lot out of our summer camp, and the code ${code} saves your family $50 when you register. Camp details, and a way to ask Ascend questions directly: ${page}\n\nGlad to answer any questions.` },
     { id: 'handoff', label: 'Hand-off: book a call with Ascend', icon: 'calendar', text:
-      `So glad you're interested! The easiest next step is a quick call with the Ascend team. They can answer questions about labs, travel, financial aid, anything. Pick a time here: ${CALENDLY_URL}\n\nWhen you register, use my code ${code} for $50 off.` },
+      `So glad you're interested! I'd love to connect you with the Ascend team so they can answer anything about labs, travel or financial aid. When would be a good time to chat? You can pick a time here: ${CALENDLY_URL}\n\nWhen you register, use my code ${code} for $50 off.` },
     { id: 'email', label: 'Email to a parent', icon: 'mail', subject: 'Ascend Speech & Debate this summer', text:
       `Hi,\n\nI'm ${me}, a coach at Ascend Speech & Debate. Ascend is the largest Congressional Debate camp in the country, and every TOC Congress champion this decade has been part of the program.\n\nIf your student is thinking about camp this summer, my code ${code} saves your family $50 at registration. Camp details, and a form to have Ascend reach out: ${page}\n\nI'm happy to answer any questions, just reply here.\n\n${me}\nAscend Speech & Debate` },
   ];
@@ -198,8 +198,8 @@ function buildGmailUrl(prospect, user) {
     `Hi ${greeting},\n\n` +
     `My name is ${user.first_name} ${user.last_name}, and I'm a coach at Ascend Speech & Debate. ` +
     `I wanted to personally follow up about our summer camp at the University of the Pacific, July 11–25, 2027.\n\n` +
-    `Ascend is the #1 Congressional Debate camp in the country. Every TOC winner this decade has been part of our program. ` +
-    `I genuinely think you'd thrive here.\n\n` +
+    `Ascend is the largest Congressional Debate camp in the country, and every TOC winner this decade has been part of our program. ` +
+    `I think you'd grow a ton there, and camp is a lot of fun too. I'd love to have you!\n\n` +
     `You can use my referral code ${user.referral_code} at checkout to save $50:\n` +
     `https://www.ascendspeech.org/ascend-store\n\n` +
     `Happy to answer any questions, just reply to this email!\n\n` +

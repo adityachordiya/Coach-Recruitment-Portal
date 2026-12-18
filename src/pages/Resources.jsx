@@ -274,6 +274,7 @@ export default function Resources() {
                   'Start with what you\'ve seen from their student and why camp would help them grow.',
                   'Every student is placed in a lab at their level and works with every coach.',
                   'Students are supervised around the clock, with nightly room checks and background-checked staff.',
+                  'The price covers housing, food and everything else at camp. Travel is the only extra.',
                   'If anything is holding them back, cost included, have them reach out: Ascend gives out a ton of financial aid and is happy to talk.',
                   `Offer a quick call with the Ascend team: ${CALENDLY}`,
                 ]}
@@ -335,7 +336,8 @@ export default function Resources() {
 
           {/* Pricing */}
           <Section id="pricing" title="Program Options & Pricing">
-            <p className="text-gray-600 mb-5">Registration is open for Summer 2027. These are early registration prices; the bigger packages go up to full price later, so encourage students to register early.</p>
+            <p className="text-gray-600 mb-3">Registration is open for Summer 2027. These are early registration prices; the bigger packages go up to full price later, so encourage students to register early.</p>
+            <p className="text-sm text-gray-800 bg-gray-50 border-l-4 border-crimson px-4 py-3 mb-5"><strong>Every price includes everything:</strong> housing, all meals, coaching and camp activities. Travel to and from camp is the only thing not included.</p>
             <div className="overflow-x-auto">
               <table className="w-full text-sm">
                 <thead>

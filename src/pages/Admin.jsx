@@ -311,10 +311,10 @@ function CoachRow({ coach, expanded, onToggle, onDelete, onResend, resending }) 
   const inviteExpired = coach.invite_pending && coach.invite_expires_at && new Date(coach.invite_expires_at) < new Date();
   const lastActive = coach.last_active
     ? new Date(coach.last_active).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
-    : '—';
+    : 'n/a';
   const lastLogin = coach.last_login_at
     ? new Date(coach.last_login_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })
-    : '—';
+    : 'n/a';
 
   const initials = `${coach.first_name?.[0] ?? ''}${coach.last_name?.[0] ?? ''}`.toUpperCase();
 
@@ -326,7 +326,7 @@ function CoachRow({ coach, expanded, onToggle, onDelete, onResend, resending }) 
           <span className="text-navy text-xs font-bold">{initials}</span>
         </div>
 
-        {/* Name & info — clickable to expand */}
+        {/* Name & info (clickable to expand) */}
         <button onClick={onToggle} className="flex-1 min-w-0 text-left">
           <div className="flex items-center gap-2 flex-wrap">
             <span className="font-semibold text-gray-900">{coach.first_name} {coach.last_name}</span>
@@ -406,7 +406,7 @@ function CoachRow({ coach, expanded, onToggle, onDelete, onResend, resending }) 
                       <td className="px-4 py-3 text-gray-500 text-xs">{entry.contact_method}</td>
                       <td className="px-4 py-3"><StatusBadge status={entry.status} /></td>
                       <td className="px-4 py-3 text-gray-400 hidden md:table-cell max-w-xs truncate text-xs">
-                        {entry.notes || <span className="text-gray-200">—</span>}
+                        {entry.notes || <span className="text-gray-300">n/a</span>}
                       </td>
                       <td className="px-4 py-3 text-gray-400 text-xs whitespace-nowrap">
                         {new Date(entry.created_at).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}

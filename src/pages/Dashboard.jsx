@@ -158,7 +158,7 @@ function greeting() {
 const fmtUsd = (n) => `$${(n ?? 0).toLocaleString('en-US', { minimumFractionDigits: 0, maximumFractionDigits: 0 })}`;
 
 function formatDate(str) {
-  if (!str) return '—';
+  if (!str) return 'n/a';
   return new Date(str).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
 }
 
@@ -192,17 +192,17 @@ function buildGmailUrl(prospect, user) {
 
   const greeting = [latest.contact_name, latest.parent_name].filter(Boolean).join(' and ');
 
-  const subject = encodeURIComponent('Following up — Ascend Speech & Debate 2027');
+  const subject = encodeURIComponent('Following up: Ascend Speech & Debate 2027');
 
   const body = encodeURIComponent(
     `Hi ${greeting},\n\n` +
     `My name is ${user.first_name} ${user.last_name}, and I'm a coach at Ascend Speech & Debate. ` +
     `I wanted to personally follow up about our summer camp at the University of the Pacific, July 11–25, 2027.\n\n` +
-    `Ascend is the #1 Congressional Debate camp in the country — every TOC winner this decade has been part of our program. ` +
+    `Ascend is the #1 Congressional Debate camp in the country. Every TOC winner this decade has been part of our program. ` +
     `I genuinely think you'd thrive here.\n\n` +
     `You can use my referral code ${user.referral_code} at checkout to save $50:\n` +
     `https://www.ascendspeech.org/ascend-store\n\n` +
-    `Happy to answer any questions — just reply to this email!\n\n` +
+    `Happy to answer any questions, just reply to this email!\n\n` +
     `${user.first_name} ${user.last_name}\n` +
     `Ascend Speech & Debate Coach`
   );
@@ -968,7 +968,7 @@ export default function Dashboard() {
               </FormField>
               <FormField label="Grade">
                 <select value={form.grade} onChange={(e) => setForm({ ...form, grade: e.target.value })} className="input">
-                  <option value="">— Select grade —</option>
+                  <option value="">Select grade</option>
                   {GRADES.map((g) => <option key={g}>{g}</option>)}
                 </select>
               </FormField>
@@ -1372,7 +1372,7 @@ export default function Dashboard() {
             <div className="relative">
               <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-white/50">Your referral code</p>
               <div className="flex items-center justify-between gap-3 mt-2">
-                <span className="font-mono text-[26px] font-bold tracking-[0.14em]">{user?.referral_code || '—'}</span>
+                <span className="font-mono text-[26px] font-bold tracking-[0.14em]">{user?.referral_code || 'n/a'}</span>
                 <button onClick={copyCode}
                   className="inline-flex items-center gap-1.5 text-xs font-semibold px-2.5 py-1.5 rounded-lg bg-white/10 hover:bg-white/20 transition-colors">
                   <Icon name={copied ? 'check' : 'copy'} className="w-3.5 h-3.5" />{copied ? 'Copied' : 'Copy'}
@@ -1738,7 +1738,7 @@ function Money({ label, value, strong, loading }) {
   return (
     <div className={`rounded-lg px-2.5 py-2.5 ${strong ? 'bg-crimson-50 ring-1 ring-inset ring-crimson-100' : 'bg-paper/80'}`}>
       <p className={`text-[10px] font-semibold uppercase tracking-[0.06em] ${strong ? 'text-crimson' : 'text-ink-muted'}`}>{label}</p>
-      <p className={`num text-xl font-semibold mt-0.5 ${strong ? 'text-crimson' : 'text-ink'}`}>{loading ? '—' : fmtUsd(value)}</p>
+      <p className={`num text-xl font-semibold mt-0.5 ${strong ? 'text-crimson' : 'text-ink'}`}>{loading ? '…' : fmtUsd(value)}</p>
     </div>
   );
 }

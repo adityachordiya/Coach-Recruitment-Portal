@@ -43,7 +43,7 @@ npm run dev
 
 Open http://localhost:3000
 
-> **Note:** `npm run dev` runs `vercel dev`, which requires you to have linked the project (`vercel link`) or will prompt you to do so on first run. Alternatively, run `vite dev` (port 3001) for frontend-only work — API calls will proxy to port 3000 via the Vite proxy config.
+> **Note:** `npm run dev` runs `vercel dev`, which requires you to have linked the project (`vercel link`) or will prompt you to do so on first run. Alternatively, run `vite dev` (port 3001) for frontend-only work: API calls will proxy to port 3000 via the Vite proxy config.
 
 ---
 
@@ -104,10 +104,10 @@ psql "$DATABASE_URL" -f migrations/001_create_coach_tables.sql
 
 ### What it creates
 
-**`coach_outreach_log`** — Each contact attempt a coach makes:
+**`coach_outreach_log`**: Each contact attempt a coach makes:
 - `id`, `coach_id` (→ referrers), `contact_name`, `contact_method`, `status`, `notes`, `created_at`
 
-**`coach_accounts`** — Auth layer on top of referrers:
+**`coach_accounts`**: Auth layer on top of referrers:
 - `id`, `referrer_id` (→ referrers), `email`, `password_hash`, `role`, `invite_token`, `invite_token_expires_at`, `created_at`
 
 ---
@@ -146,12 +146,12 @@ git push origin main
 
 # 3. Set all environment variables in Vercel project settings
 
-# 4. Deploy — Vercel auto-detects Vite and builds correctly
+# 4. Deploy: Vercel auto-detects Vite and builds correctly
 ```
 
 The `vercel.json` configures:
-- **SPA rewrites** — all non-API routes serve `index.html` for React Router
-- **Weekly cron** — `/api/cron/weekly-digest` runs every Monday at 8am PT (15:00 UTC)
+- **SPA rewrites**: all non-API routes serve `index.html` for React Router
+- **Weekly cron**: `/api/cron/weekly-digest` runs every Monday at 8am PT (15:00 UTC)
 
 ---
 
@@ -161,8 +161,8 @@ The `vercel.json` configures:
 
 | Method | Path | Auth | Description |
 |---|---|---|---|
-| POST | `/api/auth/login` | — | Email + password → JWT |
-| POST | `/api/auth/setup-password` | — | Invite token + password → sets password, returns JWT |
+| POST | `/api/auth/login` | none | Email + password → JWT |
+| POST | `/api/auth/setup-password` | none | Invite token + password → sets password, returns JWT |
 | POST | `/api/auth/invite` | Owner | Send invite email to a referrer |
 
 ### Coach

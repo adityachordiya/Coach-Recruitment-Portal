@@ -56,7 +56,7 @@ module.exports = async function handler(req, res) {
       console.error('Could not fetch referral data for leaderboard:', err.message);
     }
 
-    // Build ranked list — primary sort: referral_count DESC, secondary: outreach_count DESC
+    // Build ranked list. Primary sort: referral_count DESC, secondary: outreach_count DESC
     const ranked = coaches
       .map((coach) => {
         const stats = refData ? getReferrerStats(refData, coach.referral_code) : null;

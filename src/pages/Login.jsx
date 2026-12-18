@@ -53,7 +53,7 @@ export default function Login() {
 
   return (
     <div className="min-h-screen flex">
-      {/* Left panel — brand */}
+      {/* Left panel: brand */}
       <div
         className="hidden lg:flex lg:w-1/2 flex-col justify-between p-12 relative overflow-hidden"
         style={{ background: `linear-gradient(180deg, rgba(21,23,27,0.55) 0%, rgba(21,23,27,0.85) 100%), url('/photo-students-smiling.jpg') center 40%/cover no-repeat` }}
@@ -97,7 +97,7 @@ export default function Login() {
         </div>
       </div>
 
-      {/* Right panel — form */}
+      {/* Right panel: form */}
       <div className="flex-1 flex flex-col justify-center items-center px-6 py-12 bg-paper">
         {/* Mobile logo */}
         <div className="lg:hidden flex flex-col items-center mb-8">

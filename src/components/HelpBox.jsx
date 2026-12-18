@@ -59,7 +59,7 @@ export default function HelpBox({ open, onClose }) {
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-ink/50 backdrop-blur-sm sm:p-4"
       onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
-      <div role="dialog" aria-label="Ask for help" className="bg-white w-full sm:max-w-lg rounded-t-2xl sm:rounded-2xl shadow-lift max-h-[92vh] overflow-y-auto">
+      <div role="dialog" aria-label="Ask for help" className="bg-white w-full sm:max-w-lg rounded-t-lg sm:rounded-lg shadow-lift max-h-[92vh] overflow-y-auto">
         <div className="flex items-start justify-between gap-3 px-5 sm:px-6 pt-5 pb-4 border-b border-gray-100 sticky top-0 bg-white z-10">
           <div className="flex items-center gap-3">
             <span className="w-10 h-10 rounded-full bg-crimson-50 text-crimson flex items-center justify-center shrink-0">
@@ -124,7 +124,7 @@ export default function HelpBox({ open, onClose }) {
 
             <div className="mt-6 pt-5 border-t border-gray-100">
               <p className="eyebrow mb-2">Quick answers</p>
-              <ul className="divide-y divide-gray-100 rounded-xl ring-1 ring-inset ring-black/[0.06] overflow-hidden">
+              <ul className="divide-y divide-gray-100 rounded-md ring-1 ring-inset ring-black/[0.06] overflow-hidden">
                 {QUICK.map((item, i) => (
                   <li key={item.q}>
                     <button type="button" onClick={() => setOpenQ(openQ === i ? null : i)} aria-expanded={openQ === i}

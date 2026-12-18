@@ -32,7 +32,7 @@ export default function Layout({ children }) {
     window.addEventListener('portal:help', open);
     return () => window.removeEventListener('portal:help', open);
   }, []);
-  const isCoach = !!user?.referral_code;
+  const isCoach = user?.role === 'coach' || !!user?.referral_code;
 
   return (
     <div className="min-h-screen bg-paper">
@@ -41,7 +41,7 @@ export default function Layout({ children }) {
         <div className="max-w-6xl mx-auto px-4 sm:px-6 flex items-center justify-between h-16">
 
           {/* Logo: the shield from ascendspeech.org's own logo, then the name */}
-          <Link to={user?.referral_code ? home : '/admin'} className="flex items-center gap-3 shrink-0">
+          <Link to={isCoach ? home : '/admin'} className="flex items-center gap-3 shrink-0">
             <img src="/logo-mark.png" alt="Ascend Speech &amp; Debate" className="h-10 w-auto" />
             <span className="leading-none">
               <span className="block font-display text-[22px] font-semibold text-ink tracking-tight">Ascend</span>
@@ -51,7 +51,7 @@ export default function Layout({ children }) {
 
           {/* Tabs */}
           <div className="hidden sm:flex items-stretch gap-1 h-full">
-            {user?.referral_code && <NavLink to={home} active={location.pathname === home}>Dashboard</NavLink>}
+            {isCoach && <NavLink to={home} active={location.pathname === home}>Dashboard</NavLink>}
             <NavLink to="/resources" active={location.pathname === '/resources'}>Playbook</NavLink>
             {user?.role === 'owner' && (
               <NavLink to="/admin" active={location.pathname === '/admin'}>Admin</NavLink>
@@ -74,7 +74,7 @@ export default function Layout({ children }) {
               </div>
               <div className="leading-tight">
                 <p className="text-sm font-semibold text-ink">{user?.first_name ? `${user.first_name} ${user.last_name ?? ''}` : user?.email}</p>
-                <p className="text-[11px] text-ink-muted font-mono">{user?.referral_code || 'Owner'}</p>
+                <p className="text-[11px] text-ink-muted font-mono">{user?.referral_code || (isCoach ? 'Preview' : 'Owner')}</p>
               </div>
             </div>
             <button
@@ -104,10 +104,10 @@ export default function Layout({ children }) {
               </div>
               <div className="leading-tight">
                 <p className="text-sm font-semibold text-ink">{user?.first_name ? `${user.first_name} ${user.last_name ?? ''}` : user?.email}</p>
-                <p className="text-[11px] text-ink-muted font-mono">{user?.referral_code || 'Owner'}</p>
+                <p className="text-[11px] text-ink-muted font-mono">{user?.referral_code || (isCoach ? 'Preview' : 'Owner')}</p>
               </div>
             </div>
-            {user?.referral_code && <MobileNavLink to={home} active={location.pathname === home} onClick={() => setMenuOpen(false)}>Dashboard</MobileNavLink>}
+            {isCoach && <MobileNavLink to={home} active={location.pathname === home} onClick={() => setMenuOpen(false)}>Dashboard</MobileNavLink>}
             <MobileNavLink to="/resources" active={location.pathname === '/resources'} onClick={() => setMenuOpen(false)}>Playbook</MobileNavLink>
             {user?.role === 'owner' && (
               <MobileNavLink to="/admin" active={location.pathname === '/admin'} onClick={() => setMenuOpen(false)}>Admin</MobileNavLink>

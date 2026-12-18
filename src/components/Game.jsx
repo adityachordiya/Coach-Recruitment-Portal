@@ -1,69 +1,16 @@
-import React, { useState } from 'react';
+import React from 'react';
 import Icon from './Icon';
-import { XP_RULES, LEVELS, dayKey, mondayOf } from '../lib/game';
+import { dayKey, mondayOf } from '../lib/game';
 
-// The season pass: level, XP to the next one, and this week's missions.
-export function SeasonPass({ xp, level, missions, perfect, loading }) {
-  const [showRules, setShowRules] = useState(false);
+// This week's missions.
+export function SeasonPass({ missions, perfect }) {
   const doneCount = missions.filter((m) => m.done).length;
   const allDone = missions.length > 0 && doneCount === missions.length;
   const daysLeft = 7 - ((new Date().getDay() + 6) % 7);
 
   return (
-    <section className="card overflow-hidden mb-5" aria-label="Season pass">
-      <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
-        {/* Level */}
-        <div className="relative p-5 sm:p-6 bg-white border-b lg:border-b-0 lg:border-r border-gray-100 min-w-0">
-          <div className="flex items-center justify-between gap-2">
-            <p className="eyebrow">Your level</p>
-            <button type="button" onClick={() => setShowRules((v) => !v)}
-              className="text-xs font-semibold text-crimson hover:underline" aria-expanded={showRules}>
-              {showRules ? 'Hide' : 'How to earn XP'}
-            </button>
-          </div>
-          <div className="flex items-center gap-4 mt-3">
-            <div className="relative w-16 h-16 shrink-0">
-              <svg viewBox="0 0 36 36" className="w-16 h-16 -rotate-90" aria-hidden="true">
-                <circle cx="18" cy="18" r="15.5" fill="none" stroke="#EEEEEE" strokeWidth="3" />
-                <circle cx="18" cy="18" r="15.5" fill="none" stroke="#BC1E2D" strokeWidth="3" strokeLinecap="round"
-                  strokeDasharray={`${(loading ? 0 : level.progress) * 97.4} 97.4`} style={{ transition: 'stroke-dasharray 0.8s ease' }} />
-              </svg>
-              <span className="absolute inset-0 flex items-center justify-center num text-xl text-ink">{level.number}</span>
-            </div>
-            <div className="min-w-0">
-              <p className="text-[11px] font-semibold uppercase tracking-[0.1em] text-ink-muted">Level {level.number}</p>
-              <p className="font-display text-2xl font-semibold text-ink leading-tight truncate">{level.title}</p>
-              <p className="num text-sm text-ink-soft mt-0.5">{loading ? '…' : `${xp.toLocaleString()} XP`}</p>
-            </div>
-          </div>
-          <div className="mt-4">
-            <div className="h-2.5 bg-gray-100 rounded-full overflow-hidden">
-              <div className="h-full rounded-full bg-crimson transition-all duration-700"
-                style={{ width: `${Math.round((loading ? 0 : level.progress) * 100)}%` }} />
-            </div>
-            <p className="text-xs text-ink-muted mt-1.5">
-              {level.next
-                ? <><strong className="text-ink">{level.toNext} XP</strong> to {level.next.title}</>
-                : 'Top level reached.'}
-            </p>
-          </div>
-          {showRules && (
-            <div className="mt-4 rounded-md bg-paper p-3">
-              <ul className="space-y-1.5">
-                {XP_RULES.map((r) => (
-                  <li key={r.key} className="flex items-center justify-between gap-3 text-sm">
-                    <span className="text-ink-soft">{r.label}</span>
-                    <span className="num font-semibold text-crimson shrink-0">+{r.xp}</span>
-                  </li>
-                ))}
-              </ul>
-              <p className="text-[11px] text-ink-muted mt-2.5 pt-2.5 border-t border-gray-100">
-                Levels: {LEVELS.map((l) => l.title).join(', ')}
-              </p>
-            </div>
-          )}
-        </div>
-
+    <section className="card overflow-hidden mb-5" aria-label="This week's missions">
+      <div>
         {/* Missions */}
         <div className="p-5 sm:p-6 min-w-0">
           <div className="flex flex-wrap items-center justify-between gap-2">
@@ -152,44 +99,5 @@ export function ActivityHeatmap({ byDay, weeks = 12 }) {
         </span>
       </div>
     </section>
-  );
-}
-
-// The full-screen moment when a coach reaches a new level.
-export function LevelUpModal({ level, onClose }) {
-  if (!level) return null;
-  return (
-    <div className="fixed inset-0 z-[60] flex items-center justify-center bg-ink/60 backdrop-blur-sm p-4"
-      onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
-      <div role="dialog" aria-label="Level up" className="animate-pop bg-white rounded-lg shadow-lift max-w-sm w-full overflow-hidden text-center">
-        <div className="bg-ink text-white px-6 pt-8 pb-6 relative overflow-hidden border-t-[3px] border-crimson">
-          <img src="/logo-mark-white.png" alt="" className="relative h-14 w-auto mx-auto" />
-          <p className="relative text-[11px] font-semibold uppercase tracking-[0.16em] text-white/60 mt-4">New level</p>
-          <p className="relative font-display text-3xl font-semibold mt-3">{level.title}</p>
-          <p className="relative text-white/60 text-sm mt-1">Level {level.number}</p>
-        </div>
-        <div className="px-6 py-5">
-          <p className="text-sm text-ink-soft">
-            {level.next
-              ? <>Next: <strong className="text-ink">{level.next.title}</strong>, {level.toNext} XP away.</>
-              : 'That is the top of the chamber. Thank you for everything you bring to Ascend.'}
-          </p>
-          <button onClick={onClose} className="btn-primary w-full mt-4 py-2.5 text-sm">Back to the dashboard</button>
-        </div>
-      </div>
-    </div>
-  );
-}
-
-// "+15 XP" floating up from the bottom of the screen after an action.
-export function XpPop({ pop }) {
-  if (!pop) return null;
-  return (
-    <div key={pop.key} role="status" aria-live="polite"
-      className="animate-xp fixed left-1/2 bottom-24 sm:bottom-10 z-50 pointer-events-none">
-      <span className="inline-flex items-center gap-1.5 rounded-md bg-ink text-white font-semibold text-sm px-4 py-2 shadow-lift">
-        +{pop.amount} XP{pop.label ? <span className="font-medium text-white/85">· {pop.label}</span> : null}
-      </span>
-    </div>
   );
 }

@@ -1,4 +1,4 @@
-// The portal's game layer: XP, levels, weekly missions and the activity
+// The portal's game layer: activity counts, weekly missions and the activity
 // heatmap. Everything here is a pure function of the coach's own outreach
 // rows (and enrollments with their code), so nothing new is stored on the
 // server and the numbers can't drift from the pipeline.
@@ -56,27 +56,6 @@ export function xpFromCounts(c) {
 
 // Levels, named for the chamber the coaches teach. Each step is a little
 // longer than the last, so the first two come fast.
-export const LEVELS = [
-  { min: 0,    title: 'Freshman Rep' },
-  { min: 40,   title: 'Representative' },
-  { min: 100,  title: 'Committee Member' },
-  { min: 200,  title: 'Committee Chair' },
-  { min: 350,  title: 'Majority Whip' },
-  { min: 550,  title: 'Majority Leader' },
-  { min: 800,  title: 'Presiding Officer' },
-  { min: 1100, title: 'Speaker of the House' },
-  { min: 1500, title: 'Hall of Fame' },
-];
-
-export function levelFor(xp) {
-  let i = 0;
-  while (i < LEVELS.length - 1 && xp >= LEVELS[i + 1].min) i++;
-  const cur = LEVELS[i];
-  const next = LEVELS[i + 1] || null;
-  const progress = next ? (xp - cur.min) / (next.min - cur.min) : 1;
-  return { number: i + 1, ...cur, next, toNext: next ? next.min - xp : 0, progress: Math.max(0, Math.min(1, progress)) };
-}
-
 // ── Dates (local time, so an evening log counts for the day it happened) ──
 
 export function dayKey(d) {

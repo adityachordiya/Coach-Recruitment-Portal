@@ -8,10 +8,10 @@ import { api } from '../lib/api';
 import Icon from '../components/Icon';
 import { SEASON, STORE_URL, CALENDLY_URL, seasonEnrollments, nextKeyDate, tierStatus, recruitPageUrl } from '../config/season';
 import {
-  countsFromRows, countsFromBoard, xpFromCounts, levelFor, missionsFor, perfectWeeks, activityByDay,
+  countsFromRows, countsFromBoard, xpFromCounts, missionsFor, perfectWeeks, activityByDay,
   dayKey, mondayOf, gcalLink, smsLink, readShareDates, recordShare,
 } from '../lib/game';
-import { SeasonPass, ActivityHeatmap, LevelUpModal, XpPop } from '../components/Game';
+import { SeasonPass, ActivityHeatmap } from '../components/Game';
 
 const CONTACT_METHODS = ['Instagram DM', 'Text', 'Phone Call', 'Email', 'In Person'];
 const STATUSES        = ['Reached Out', 'No Response', 'Interested', 'Connected with Ascend Admin', 'Enrolled', 'Not Interested'];
@@ -50,8 +50,6 @@ const BADGES = [
   // The game layer (src/lib/game.js)
   { id: 'handoff_hero',     icon: 'reply',   label: '3 hand-offs',     desc: 'Hand 3 families off to Ascend',    check: ({ handoffs }) => handoffs >= 3 },
   { id: 'perfect_week',     icon: 'target',  label: 'Perfect week',    desc: 'Finish every weekly mission',      check: ({ perfect }) => perfect >= 1 },
-  { id: 'whip',             icon: 'star',    label: 'Level 5',         desc: 'Reach level 5, Majority Whip',     check: ({ lvl }) => lvl >= 5 },
-  { id: 'speaker',          icon: 'star',    label: 'Level 8',         desc: 'Reach level 8, Speaker of the House', check: ({ lvl }) => lvl >= 8 },
 ];
 
 const INACTIVE_STATUSES = ['Enrolled', 'Not Interested'];
@@ -179,7 +177,7 @@ function calculateStreak(outreach) {
 }
 
 // One short burst in brand colors, kept for the moments that matter: an
-// enrollment, a new level, a perfect week. Smaller wins get a toast only.
+// enrollment, a perfect week. Smaller wins get a toast only.
 const CONFETTI_COLORS = ['#BC1E2D', '#15171B', '#FFFFFF'];
 function fireConfetti() {
   confetti({ particleCount: 70, spread: 70, origin: { y: 0.5 }, colors: CONFETTI_COLORS, disableForReducedMotion: true });
@@ -272,9 +270,7 @@ export default function Dashboard() {
   const milestoneShown    = useRef(false);
   const prevEarnedBadges  = useRef(null);
 
-  // Game layer: XP pop, level-up card, share dates for the share mission.
-  const [xpPop,     setXpPop]     = useState(null);
-  const [levelUp,   setLevelUp]   = useState(null);
+  // Game layer: share dates for the share mission.
   const [shareDates, setShareDates] = useState([]);
   const [boardView, setBoardView] = useState('week');
   const [quickBusy, setQuickBusy] = useState(null);
@@ -347,40 +343,13 @@ export default function Dashboard() {
 
   const streak = useMemo(() => calculateStreak(outreach), [outreach]);
 
-  // XP and level from the coach's own rows plus enrollments with their code.
+  // Activity counts from the coach's own rows plus enrollments with their code
+  // (they rank the season board), and this week's missions.
   const myCounts = useMemo(() => countsFromRows(outreach, referrals?.total ?? 0), [outreach, referrals]);
   const xp       = xpFromCounts(myCounts);
-  const level    = levelFor(xp);
   const missions = useMemo(() => missionsFor(outreach, shareDates), [outreach, shareDates]);
   const perfect  = useMemo(() => perfectWeeks(outreach, shareDates), [outreach, shareDates]);
   const byDay    = useMemo(() => activityByDay(outreach), [outreach]);
-
-  // "+N XP" after an action that earned some.
-  const prevXp = useRef(null);
-  useEffect(() => {
-    if (loadingData) return;
-    if (prevXp.current !== null && xp > prevXp.current) {
-      setXpPop({ amount: xp - prevXp.current, key: Date.now() });
-      const t = setTimeout(() => setXpPop(null), 1900);
-      prevXp.current = xp;
-      return () => clearTimeout(t);
-    }
-    prevXp.current = xp;
-  }, [xp, loadingData]);
-
-  // Level up: the card shows once per level, remembered per code.
-  useEffect(() => {
-    if (loadingData || !user?.referral_code || referrals === null) return;
-    const key = `level_seen_${user.referral_code}`;
-    const seen = parseInt(localStorage.getItem(key) || '0', 10);
-    if (seen && level.number > seen) {
-      setTimeout(() => {
-        setLevelUp(level);
-        fireConfetti();
-      }, 600);
-    }
-    if (level.number !== seen) localStorage.setItem(key, String(level.number));
-  }, [level.number, loadingData, user, referrals]);
 
   // A mission done this week: a toast the first time, a bigger moment when
   // it finishes the set.
@@ -413,8 +382,7 @@ export default function Dashboard() {
     dms:    outreach.filter(e => e.contact_method === 'Instagram DM').length,
     handoffs: myCounts.connected,
     perfect:  perfect + (missions.every((m) => m.done) ? 1 : 0),
-    lvl:      level.number,
-  }), [outreach, referrals, streak, myCounts, perfect, missions, level.number]);
+  }), [outreach, referrals, streak, myCounts, perfect, missions]);
 
   const earnedBadges = useMemo(() =>
     BADGES.filter(b => b.check(badgeStats)).map(b => b.id),
@@ -663,8 +631,7 @@ export default function Dashboard() {
       const n = openMission.goal - openMission.count;
       return `${n} more for this week's "${openMission.title}" mission.`;
     }
-    if (level.next) return `${level.toNext} XP to ${level.next.title}.`;
-    return "Top level reached. Thank you for everything you bring to Ascend.";
+    return "Every mission is done this week. Thank you for everything you bring to Ascend.";
   })();
 
   const weeklyStreak = useMemo(() => calculateWeeklyStreak(outreach), [outreach]);
@@ -710,18 +677,20 @@ export default function Dashboard() {
     return outreach.filter((o) => o.contact_method !== 'Recruit page' && new Date(o.created_at) >= start).length;
   }, [outreach]);
 
-  // Team board: this week's actions (a fresh race every Monday) or season XP.
+  // Team board: this week's actions (a fresh race every Monday) or season
+  // enrollments, with everything logged as the tiebreak.
   // Your own row uses your live numbers, so it moves the moment you log.
   const team = useMemo(() => {
     const scored = leaderboard.map((c) => {
       const me = c.referral_code === user?.referral_code;
       const cxp = me ? xp : xpFromCounts(countsFromBoard(c));
       const week = me ? weekActions : (Number(c.week_count) || 0);
-      return { ...c, xp: cxp, week, lvl: levelFor(cxp) };
+      const enrolledCount = me ? (referrals?.total ?? 0) : (Number(c.referral_count) || 0);
+      return { ...c, xp: cxp, week, enrolledCount };
     });
     const byEffort = scored.sort((a, b) => boardView === 'week'
       ? b.week - a.week || b.xp - a.xp
-      : b.xp - a.xp || b.week - a.week);
+      : b.enrolledCount - a.enrolledCount || b.xp - a.xp);
     const meIdx = byEffort.findIndex((c) => c.referral_code === user?.referral_code);
     const keep = new Set([0, 1, 2, meIdx - 1, meIdx, meIdx + 1].filter((i) => i >= 0 && i < byEffort.length));
     const rows = [];
@@ -732,15 +701,13 @@ export default function Dashboard() {
       last = i;
     });
     return { rows, size: byEffort.length };
-  }, [leaderboard, user, xp, boardView, weekActions]);
+  }, [leaderboard, user, xp, boardView, weekActions, referrals]);
 
   const templates = shareTemplates(user);
   const nextBadge = BADGES.find((b) => !earnedBadges.includes(b.id));
 
   return (
     <Layout>
-      <LevelUpModal level={levelUp} onClose={() => setLevelUp(null)} />
-      <XpPop pop={xpPop} />
 
       {/* Milestone toast */}
       {milestone && (
@@ -793,8 +760,8 @@ export default function Dashboard() {
               value={loggedToday ? 'Done' : '0 / 1'} sub="Log one prospect" />
             <HeroStat label="Streak" icon="flame"
               value={`${weeklyStreak} wk${weeklyStreak === 1 ? '' : 's'}`} sub={weeklyStreak ? 'Active weeks in a row' : 'Log one to start'} />
-            <HeroStat label="Level" icon="star"
-              value={`Level ${level.number}`} sub={level.next ? `${level.toNext} XP to ${level.next.title}` : level.title} />
+            <HeroStat label="Follow-ups" icon="bell" good={!loadingData && needFollowUpCount === 0}
+              value={loadingData ? '…' : String(needFollowUpCount)} sub={needFollowUpCount ? 'Due now' : 'All caught up'} />
           </div>
         </div>
         {countdown && (
@@ -840,7 +807,7 @@ export default function Dashboard() {
         </section>
       )}
 
-      <SeasonPass xp={xp} level={level} missions={missions} perfect={perfect} loading={loadingData} />
+      <SeasonPass missions={missions} perfect={perfect} />
 
       <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_340px] lg:grid-rows-[auto_1fr] gap-5 lg:gap-6 items-start">
 
@@ -1544,7 +1511,7 @@ export default function Dashboard() {
           </section>
           )}
 
-          {/* Team board: this week's race, or the season by XP */}
+          {/* Team board: this week's race, or the season by enrollments */}
           {team.size > 1 && (
             <section className="card p-5">
               <div className="flex items-center justify-between gap-2">
@@ -1563,21 +1530,20 @@ export default function Dashboard() {
                   <li key={r.key} className="text-center text-gray-300 text-xs leading-3 select-none" aria-hidden="true">···</li>
                 ) : (
                   <li key={r.key} className={`flex items-center gap-3 px-2.5 py-2 rounded-lg ${r.me ? 'bg-crimson-50 ring-1 ring-inset ring-crimson-100' : ''}`}>
-                    <span className={`w-6 h-6 shrink-0 rounded-full flex items-center justify-center num text-xs ${r.place <= 3 && (boardView === 'season' ? r.xp > 0 : r.week > 0) ? 'bg-crimson text-white' : 'text-ink-muted'}`}>
+                    <span className={`w-6 h-6 shrink-0 rounded-full flex items-center justify-center num text-xs ${r.place <= 3 && (boardView === 'season' ? r.enrolledCount > 0 : r.week > 0) ? 'bg-crimson text-white' : 'text-ink-muted'}`}>
                       {r.place}
                     </span>
-                    <span className="text-[10px] font-semibold text-ink-muted tabular-nums w-8 shrink-0" title={r.lvl.title}>Lv {r.lvl.number}</span>
                     <span className={`flex-1 min-w-0 text-sm truncate ${r.me ? 'font-semibold text-ink' : 'text-ink-soft'}`}>
                       {r.me ? 'You' : shortName(r.first_name, r.last_name)}
                     </span>
                     <span className="text-xs text-ink-muted tabular-nums">
-                      {boardView === 'week' ? `${r.week} action${r.week === 1 ? '' : 's'}` : `${r.xp.toLocaleString()} XP`}
+                      {boardView === 'week' ? `${r.week} action${r.week === 1 ? '' : 's'}` : `${r.enrolledCount} enrolled`}
                     </span>
                   </li>
                 ))}
               </ol>
               <p className="text-[11px] text-ink-muted mt-3">
-                {boardView === 'week' ? 'Everyone starts at zero on Monday.' : 'XP from everything you log, plus enrollments with your code.'}
+                {boardView === 'week' ? 'Everyone starts at zero on Monday.' : 'Ranked by enrollments with your code, then everything you log.'}
               </p>
             </section>
           )}

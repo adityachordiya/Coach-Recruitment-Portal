@@ -3,19 +3,27 @@ import confetti from 'canvas-confetti';
 import { Link, useNavigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../lib/AuthContext';
 import Icon from './Icon';
+import HelpBox from './HelpBox';
+import { isDemo } from '../lib/demo';
 
 export default function Layout({ children }) {
   const { user, logout } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [helpOpen, setHelpOpen] = useState(false);
   const [flying,   setFlying]   = useState(false);
   const [pos,      setPos]      = useState({ x: 40, y: 40 });
   const [rotation, setRotation] = useState(0);
   const [flipped,  setFlipped]  = useState(false);
   const intervalRef = useRef(null);
 
+  const demo = isDemo();
+  const home = demo ? '/demo' : '/dashboard';
+
   function handleLogout() {
+    // A full load leaves the demo for good.
+    if (demo) { window.location.href = '/login'; return; }
     logout();
     navigate('/login');
   }
@@ -63,6 +71,14 @@ export default function Layout({ children }) {
   // Cleanup on unmount
   useEffect(() => () => clearInterval(intervalRef.current), []);
 
+  // Any page can open the help box: window.dispatchEvent(new Event('portal:help'))
+  useEffect(() => {
+    const open = () => setHelpOpen(true);
+    window.addEventListener('portal:help', open);
+    return () => window.removeEventListener('portal:help', open);
+  }, []);
+  const isCoach = !!user?.referral_code;
+
   return (
     <div className="min-h-screen bg-paper">
 
@@ -100,7 +116,7 @@ export default function Layout({ children }) {
                 style={{ transition: 'transform 0.15s, opacity 0.2s' }}
               />
             </button>
-            <Link to={user?.referral_code ? '/dashboard' : '/admin'} className="flex items-baseline gap-2">
+            <Link to={user?.referral_code ? home : '/admin'} className="flex items-baseline gap-2">
               <span className="font-display text-[21px] font-semibold text-ink leading-none tracking-tight">Ascend</span>
               <span className="hidden sm:inline text-[11px] font-semibold uppercase tracking-[0.12em] text-crimson">Coach Portal</span>
             </Link>
@@ -108,7 +124,7 @@ export default function Layout({ children }) {
 
           {/* Tabs */}
           <div className="hidden sm:flex items-stretch gap-1 h-full">
-            {user?.referral_code && <NavLink to="/dashboard" active={location.pathname === '/dashboard'}>Dashboard</NavLink>}
+            {user?.referral_code && <NavLink to={home} active={location.pathname === home}>Dashboard</NavLink>}
             <NavLink to="/resources" active={location.pathname === '/resources'}>Playbook</NavLink>
             {user?.role === 'owner' && (
               <NavLink to="/admin" active={location.pathname === '/admin'}>Admin</NavLink>
@@ -117,6 +133,14 @@ export default function Layout({ children }) {
 
           {/* Account */}
           <div className="flex items-center gap-2">
+            {isCoach && (
+              <button onClick={() => setHelpOpen(true)}
+                className="inline-flex items-center gap-1.5 text-sm font-medium text-ink-soft hover:text-crimson px-2.5 py-1.5 rounded-lg hover:bg-crimson-50 transition-colors"
+                title="Ask for help">
+                <Icon name="help" className="w-4 h-4" />
+                <span className="hidden md:inline">Ask for help</span>
+              </button>
+            )}
             <div className="hidden sm:flex items-center gap-2.5 pr-2">
               <div className="w-8 h-8 rounded-full bg-ink flex items-center justify-center">
                 <span className="text-white text-[11px] font-bold tracking-wide">{initials}</span>
@@ -156,10 +180,15 @@ export default function Layout({ children }) {
                 <p className="text-[11px] text-ink-muted font-mono">{user?.referral_code || 'Owner'}</p>
               </div>
             </div>
-            {user?.referral_code && <MobileNavLink to="/dashboard" active={location.pathname === '/dashboard'} onClick={() => setMenuOpen(false)}>Dashboard</MobileNavLink>}
+            {user?.referral_code && <MobileNavLink to={home} active={location.pathname === home} onClick={() => setMenuOpen(false)}>Dashboard</MobileNavLink>}
             <MobileNavLink to="/resources" active={location.pathname === '/resources'} onClick={() => setMenuOpen(false)}>Playbook</MobileNavLink>
             {user?.role === 'owner' && (
               <MobileNavLink to="/admin" active={location.pathname === '/admin'} onClick={() => setMenuOpen(false)}>Admin</MobileNavLink>
+            )}
+            {isCoach && (
+              <button onClick={() => { setMenuOpen(false); setHelpOpen(true); }} className="w-full text-left px-3 py-2.5 rounded-lg text-sm font-medium text-ink-soft hover:bg-gray-50">
+                Ask for help
+              </button>
             )}
             <button onClick={handleLogout} className="w-full text-left px-3 py-2.5 rounded-lg text-sm font-medium text-ink-muted hover:bg-gray-50">
               Sign out
@@ -168,9 +197,17 @@ export default function Layout({ children }) {
         )}
       </nav>
 
+      {demo && (
+        <div className="bg-gold-50 border-b border-gold-100 text-gold-dark text-xs sm:text-sm text-center px-4 py-2">
+          <strong>Demo.</strong> Made-up coach and families. Click around: nothing you do here is saved or sent.
+        </div>
+      )}
+
       <main className="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
         {children}
       </main>
+
+      {isCoach && <HelpBox open={helpOpen} onClose={() => setHelpOpen(false)} />}
     </div>
   );
 }

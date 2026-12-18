@@ -18,6 +18,8 @@ export default function App() {
           <Route path="/setup-password" element={<SetupPassword />} />
           {/* Public: a coach's recruit page for families. No sign-in. */}
           <Route path="/r/:code"        element={<RecruitPage />} />
+          {/* Public: the dashboard with made-up data (src/lib/demo.js). */}
+          <Route path="/demo"           element={<ProtectedRoute coachOnly><Dashboard /></ProtectedRoute>} />
           <Route
             path="/dashboard"
             element={

@@ -1,11 +1,17 @@
 import React, { useEffect, useState, useCallback, useMemo, useRef } from 'react';
 import confetti from 'canvas-confetti';
+import { useNavigate } from 'react-router-dom';
 import Layout from '../components/Layout';
 import StatusBadge from '../components/StatusBadge';
 import { useAuth } from '../lib/AuthContext';
 import { api } from '../lib/api';
 import Icon from '../components/Icon';
 import { SEASON, STORE_URL, CALENDLY_URL, seasonEnrollments, nextKeyDate, tierStatus, recruitPageUrl } from '../config/season';
+import {
+  countsFromRows, countsFromBoard, xpFromCounts, levelFor, missionsFor, perfectWeeks, activityByDay,
+  dayKey, mondayOf, gcalLink, smsLink, readShareDates, recordShare,
+} from '../lib/game';
+import { SeasonPass, ActivityHeatmap, LevelUpModal, XpPop } from '../components/Game';
 
 const CONTACT_METHODS = ['Instagram DM', 'Text', 'Phone Call', 'Email', 'In Person'];
 const STATUSES        = ['Reached Out', 'No Response', 'Interested', 'Connected with Ascend Admin', 'Enrolled', 'Not Interested'];
@@ -40,24 +46,12 @@ const BADGES = [
   // Methods
   { id: 'email_master',     emoji: '📧', label: 'Email Master',     desc: 'Send your first email follow-up', color: 'bg-violet-50 ring-violet-100',    check: ({ emails }) => emails >= 1 },
   { id: 'social_butterfly', emoji: '🦋', label: 'Social Butterfly', desc: '10+ Instagram DMs sent',        color: 'bg-violet-50 ring-violet-100',   check: ({ dms }) => dms >= 10 },
+  // The game layer (src/lib/game.js)
+  { id: 'handoff_hero',     emoji: '🤝', label: 'Hand-off Hero',    desc: 'Hand 3 families off to Ascend', color: 'bg-emerald-50 ring-emerald-100', check: ({ handoffs }) => handoffs >= 3 },
+  { id: 'perfect_week',     emoji: '⭐', label: 'Perfect Week',     desc: 'Finish every weekly mission',   color: 'bg-gold-50 ring-gold-100',  check: ({ perfect }) => perfect >= 1 },
+  { id: 'whip',             emoji: '📣', label: 'Whip',             desc: 'Reach level 5, Majority Whip',  color: 'bg-navy-50 ring-navy-100',  check: ({ lvl }) => lvl >= 5 },
+  { id: 'speaker',          emoji: '🏛️', label: 'Speaker',          desc: 'Reach level 8, Speaker of the House', color: 'bg-gold-50 ring-gold-100', check: ({ lvl }) => lvl >= 8 },
 ];
-
-const RANKS = [
-  { label: 'Rookie',  emoji: '🥉', min: 0,  max: 4,        color: 'text-amber-600'  },
-  { label: 'Scout',   emoji: '🥈', min: 5,  max: 9,        color: 'text-slate-500'  },
-  { label: 'Veteran', emoji: '🥇', min: 10, max: 19,       color: 'text-yellow-500' },
-  { label: 'Elite',   emoji: '💎', min: 20, max: 34,       color: 'text-sky-500'    },
-  { label: 'Legend',  emoji: '👑', min: 35, max: Infinity, color: 'text-crimson'    },
-];
-
-function getRank(count)     { return RANKS.find(r => count <= r.max) ?? RANKS[RANKS.length - 1]; }
-function getNextRank(count) { const i = RANKS.findIndex(r => count <= r.max); return i >= 0 && i < RANKS.length - 1 ? RANKS[i + 1] : null; }
-function getRankProgress(count) {
-  const r = getRank(count);
-  if (!getNextRank(count)) return 100;
-  const range = r.max - r.min + 1;
-  return Math.min(100, Math.round(((count - r.min) / range) * 100));
-}
 
 // Pre-computed bristle angles & lengths for the broomstick — deterministic so no flicker on re-render
 const BRISTLES = [
@@ -176,14 +170,14 @@ function formatDate(str) {
 
 function calculateStreak(outreach) {
   if (!outreach.length) return 0;
-  const dates = new Set(outreach.map((o) => o.created_at.split('T')[0]));
-  const today = new Date().toISOString().split('T')[0];
+  const dates = new Set(outreach.map((o) => dayKey(o.created_at)));
+  const today = dayKey(new Date());
   const startOffset = dates.has(today) ? 0 : 1;
   let streak = 0;
   for (let i = startOffset; i < 365; i++) {
     const d = new Date();
     d.setDate(d.getDate() - i);
-    const dateStr = d.toISOString().split('T')[0];
+    const dateStr = dayKey(d);
     if (dates.has(dateStr)) streak++;
     else break;
   }
@@ -229,6 +223,8 @@ function buildGmailUrl(prospect, user) {
   return `https://mail.google.com/mail/?view=cm&to=${encodeURIComponent(emails)}&su=${subject}&body=${body}`;
 }
 
+const CARRIED_FIELDS = ['grade', 'school', 'student_email', 'student_phone', 'parent_name', 'parent_email', 'parent_phone'];
+
 function groupByProspect(rows) {
   const map = new Map();
   for (const row of rows) {
@@ -239,7 +235,13 @@ function groupByProspect(rows) {
   return Array.from(map.entries())
     .map(([pid, interactions]) => {
       const sorted = [...interactions].sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
-      const latest = sorted[sorted.length - 1];
+      // A follow-up row carries only what was logged that time, so fill the
+      // contact details, grade and school from earlier rows.
+      const latest = { ...sorted[sorted.length - 1] };
+      for (const f of CARRIED_FIELDS) {
+        if (latest[f]) continue;
+        for (let i = sorted.length - 2; i >= 0; i--) if (sorted[i][f]) { latest[f] = sorted[i][f]; break; }
+      }
       return { prospect_id: pid, interactions: sorted, latest };
     })
     .sort((a, b) => new Date(b.latest.created_at) - new Date(a.latest.created_at));
@@ -247,6 +249,7 @@ function groupByProspect(rows) {
 
 export default function Dashboard() {
   const { user } = useAuth();
+  const navigate = useNavigate();
 
   const [referrals,    setReferrals]    = useState(null);
   const [outreach,     setOutreach]     = useState([]);
@@ -290,6 +293,14 @@ export default function Dashboard() {
   const prevReferralCount = useRef(null);
   const milestoneShown    = useRef(false);
   const prevEarnedBadges  = useRef(null);
+
+  // Game layer: XP pop, level-up card, share dates for the share mission.
+  const [xpPop,     setXpPop]     = useState(null);
+  const [levelUp,   setLevelUp]   = useState(null);
+  const [shareDates, setShareDates] = useState([]);
+  const [boardView, setBoardView] = useState('week');
+  const [quickBusy, setQuickBusy] = useState(null);
+  useEffect(() => { if (user?.referral_code) setShareDates(readShareDates(user.referral_code)); }, [user]);
 
   // Camp countdown
   const [countdown, setCountdown] = useState(null);
@@ -359,13 +370,76 @@ export default function Dashboard() {
 
   const streak = useMemo(() => calculateStreak(outreach), [outreach]);
 
+  // XP and level from the coach's own rows plus enrollments with their code.
+  const myCounts = useMemo(() => countsFromRows(outreach, referrals?.total ?? 0), [outreach, referrals]);
+  const xp       = xpFromCounts(myCounts);
+  const level    = levelFor(xp);
+  const missions = useMemo(() => missionsFor(outreach, shareDates), [outreach, shareDates]);
+  const perfect  = useMemo(() => perfectWeeks(outreach, shareDates), [outreach, shareDates]);
+  const byDay    = useMemo(() => activityByDay(outreach), [outreach]);
+
+  // "+N XP" after an action that earned some.
+  const prevXp = useRef(null);
+  useEffect(() => {
+    if (loadingData) return;
+    if (prevXp.current !== null && xp > prevXp.current) {
+      setXpPop({ amount: xp - prevXp.current, key: Date.now() });
+      const t = setTimeout(() => setXpPop(null), 1900);
+      prevXp.current = xp;
+      return () => clearTimeout(t);
+    }
+    prevXp.current = xp;
+  }, [xp, loadingData]);
+
+  // Level up: the card shows once per level, remembered per code.
+  useEffect(() => {
+    if (loadingData || !user?.referral_code || referrals === null) return;
+    const key = `level_seen_${user.referral_code}`;
+    const seen = parseInt(localStorage.getItem(key) || '0', 10);
+    if (seen && level.number > seen) {
+      setTimeout(() => {
+        setLevelUp(level);
+        confetti({ particleCount: 200, spread: 140, origin: { y: 0.35 }, colors: ['#BD1F2E', '#B8892B', '#D4A63F', '#fff'] });
+      }, 600);
+    }
+    if (level.number !== seen) localStorage.setItem(key, String(level.number));
+  }, [level.number, loadingData, user, referrals]);
+
+  // A mission done this week: a toast the first time, a bigger moment when
+  // it finishes the set.
+  useEffect(() => {
+    if (loadingData || !user?.referral_code) return;
+    const key = `missions_${user.referral_code}_${dayKey(mondayOf())}`;
+    const stored = localStorage.getItem(key);
+    const seen = JSON.parse(stored || '[]');
+    const done = missions.filter((m) => m.done).map((m) => m.id);
+    const fresh = done.filter((id) => !seen.includes(id));
+    localStorage.setItem(key, JSON.stringify(done));
+    if (stored === null || !fresh.length) return; // first visit this week: no replays
+    const allDone = done.length === missions.length;
+    setTimeout(() => {
+      if (allDone) {
+        fireConfetti('referral');
+        setTimeout(() => fireConfetti('milestone'), 350);
+        setMilestone('⭐ Perfect week! Every mission done.');
+      } else {
+        confetti({ particleCount: 90, spread: 90, origin: { y: 0.45 }, colors: ['#10B981', '#BD1F2E', '#fff'] });
+        setMilestone(`✅ Mission done: ${missions.find((m) => m.id === fresh[0]).title}`);
+      }
+      setTimeout(() => setMilestone(null), 4000);
+    }, 700);
+  }, [missions, loadingData, user]);
+
   const badgeStats = useMemo(() => ({
     p:      groupByProspect(outreach).length,
     r:      referrals?.total ?? 0,
     s:      streak,
     emails: outreach.filter(e => e.contact_method === 'Email' && e.notes === 'Follow-up email sent').length,
     dms:    outreach.filter(e => e.contact_method === 'Instagram DM').length,
-  }), [outreach, referrals, streak]);
+    handoffs: myCounts.connected,
+    perfect:  perfect + (missions.every((m) => m.done) ? 1 : 0),
+    lvl:      level.number,
+  }), [outreach, referrals, streak, myCounts, perfect, missions, level.number]);
 
   const earnedBadges = useMemo(() =>
     BADGES.filter(b => b.check(badgeStats)).map(b => b.id),
@@ -500,6 +574,7 @@ export default function Dashboard() {
   function markShared() {
     localStorage.setItem(sharedKey, '1');
     setHasShared(true);
+    if (user?.referral_code) setShareDates(recordShare(user.referral_code));
   }
 
   function copyCode() {
@@ -579,6 +654,48 @@ export default function Dashboard() {
     });
   }
 
+  // One tap from the Today list: log a follow-up at a stage, carrying the
+  // prospect's details forward so the new row is complete on its own.
+  async function quickLog(prospect, status, note) {
+    const l = prospect.latest;
+    setQuickBusy(prospect.prospect_id + status);
+    try {
+      const entry = await api.post('/api/coach/outreach', {
+        prospect_id: prospect.prospect_id,
+        contact_name: l.contact_name,
+        contact_method: CONTACT_METHODS.includes(l.contact_method) ? l.contact_method : 'Text',
+        status, notes: note,
+        grade: l.grade || '', school: l.school || '',
+        student_email: l.student_email || '', student_phone: l.student_phone || '',
+        parent_name: l.parent_name || '', parent_email: l.parent_email || '', parent_phone: l.parent_phone || '',
+      });
+      setOutreach((prev) => [...prev, entry]);
+      if (status === 'Interested' && l.status !== 'Interested') fireConfetti('milestone');
+    } catch (err) {
+      alert(err.message);
+    } finally {
+      setQuickBusy(null);
+    }
+  }
+
+  function followUpText(l) {
+    const first = String(l.contact_name || '').split(' ')[0];
+    const page = recruitPageUrl(user?.referral_code) || STORE_URL;
+    return `Hi ${first}! It's ${user?.first_name ?? ''} from Ascend. Just checking in about camp this summer. Any questions I can answer? Everything's here: ${page}`;
+  }
+
+  function reminderLink(prospect) {
+    const l = prospect.latest;
+    const when = new Date(); when.setDate(when.getDate() + 3);
+    const date = l.follow_up_date && String(l.follow_up_date).slice(0, 10) >= dayKey(new Date()) ? String(l.follow_up_date).slice(0, 10) : dayKey(when);
+    const contact = [l.student_phone, l.student_email, l.parent_name && `Parent: ${l.parent_name}`, l.parent_phone, l.parent_email].filter(Boolean).join(' · ');
+    return gcalLink({
+      title: `Follow up with ${l.contact_name} (Ascend)`,
+      details: `Stage: ${l.status}${contact ? `\n${contact}` : ''}\nLog it in the coach portal: ${window.location.origin}/dashboard`,
+      date,
+    });
+  }
+
   async function handleFollowUpSubmit(e) {
     e.preventDefault();
     setFollowUpSubmitting(true);
@@ -616,16 +733,13 @@ export default function Dashboard() {
     }
   }
 
-  const todayStr    = new Date().toISOString().split('T')[0];
-  const loggedToday = outreach.some((e) => e.created_at?.split('T')[0] === todayStr);
+  const todayStr    = dayKey(new Date());
+  const loggedToday = outreach.some((e) => e.created_at && e.contact_method !== 'Recruit page' && dayKey(e.created_at) === todayStr);
 
   const topCoach  = leaderboard[0];
   const isLeader  = topCoach && topCoach.referral_count > 0 && user?.referral_code === topCoach.referral_code;
   const myRank    = leaderboard.findIndex((c) => c.referral_code === user?.referral_code) + 1;
 
-  const rank        = getRank(prospectCount);
-  const nextRank    = getNextRank(prospectCount);
-  const rankProgress = getRankProgress(prospectCount);
   const motivation  = (() => {
     if (isLeader && (referrals?.total ?? 0) > 0) return "You're the #1 recruiter right now. Don't let anyone catch you! 👑";
     if (myRank > 1 && leaderboard.length > 1) {
@@ -636,13 +750,13 @@ export default function Dashboard() {
     if (streak >= 7)        return `${streak}-day streak — you're absolutely on fire 🔥`;
     if (needFollowUpCount >= 4) return `${needFollowUpCount} prospects need a follow-up. Strike while it's hot! 📣`;
     if (!loggedToday)       return "You haven't logged anyone today. One prospect can change everything! 🎯";
-    if (nextRank) {
-      const n = nextRank.min - prospectCount;
-      return `${n} more prospect${n !== 1 ? 's' : ''} to reach ${nextRank.emoji} ${nextRank.label}!`;
+    const openMission = missions.find((m) => !m.done);
+    if (openMission) {
+      const n = openMission.goal - openMission.count;
+      return `${n} more for this week's "${openMission.title}" mission.`;
     }
-    return rank.label === 'Legend'
-      ? "You've hit Legend status. You're what Ascend is built on. 🏆"
-      : "Every conversation could change a student's summer. Keep going!";
+    if (level.next) return `${level.toNext} XP to ${level.next.emoji} ${level.next.title}.`;
+    return "Hall of Fame. You're what Ascend is built on. 🏆";
   })();
 
   const weeklyStreak = useMemo(() => calculateWeeklyStreak(outreach), [outreach]);
@@ -666,7 +780,7 @@ export default function Dashboard() {
   const gettingStarted = [
     { label: 'Account set up',   done: true },
     { label: 'Code and page ready', done: true },
-    { label: 'Read the playbook', done: playbookRead, action: () => { window.location.href = '/resources'; } },
+    { label: 'Read the playbook', done: playbookRead, action: () => navigate('/resources') },
     { label: 'Share your page',  done: hasShared || enrolled > 0, action: () => setShareOpen(true) },
     { label: 'Log 3 prospects',  done: prospectCount >= 3, action: openAddProspect },
     { label: 'Log a follow-up',  done: hasFollowUp },
@@ -683,9 +797,23 @@ export default function Dashboard() {
 
   // Team board ranked on effort (outreach logged), not enrollments: the top
   // three plus the coaches either side of you, never the whole list.
+  const weekActions = useMemo(() => {
+    const start = mondayOf();
+    return outreach.filter((o) => o.contact_method !== 'Recruit page' && new Date(o.created_at) >= start).length;
+  }, [outreach]);
+
+  // Team board: this week's actions (a fresh race every Monday) or season XP.
+  // Your own row uses your live numbers, so it moves the moment you log.
   const team = useMemo(() => {
-    const byEffort = [...leaderboard].sort((a, b) =>
-      (b.outreach_count ?? 0) - (a.outreach_count ?? 0) || (b.referral_count ?? 0) - (a.referral_count ?? 0));
+    const scored = leaderboard.map((c) => {
+      const me = c.referral_code === user?.referral_code;
+      const cxp = me ? xp : xpFromCounts(countsFromBoard(c));
+      const week = me ? weekActions : (Number(c.week_count) || 0);
+      return { ...c, xp: cxp, week, lvl: levelFor(cxp) };
+    });
+    const byEffort = scored.sort((a, b) => boardView === 'week'
+      ? b.week - a.week || b.xp - a.xp
+      : b.xp - a.xp || b.week - a.week);
     const meIdx = byEffort.findIndex((c) => c.referral_code === user?.referral_code);
     const keep = new Set([0, 1, 2, meIdx - 1, meIdx, meIdx + 1].filter((i) => i >= 0 && i < byEffort.length));
     const rows = [];
@@ -696,7 +824,7 @@ export default function Dashboard() {
       last = i;
     });
     return { rows, size: byEffort.length };
-  }, [leaderboard, user]);
+  }, [leaderboard, user, xp, boardView, weekActions]);
 
   const templates = shareTemplates(user);
   const nextBadge = BADGES.find((b) => !earnedBadges.includes(b.id));
@@ -786,6 +914,9 @@ export default function Dashboard() {
         </div>
       )}
 
+      <LevelUpModal level={levelUp} onClose={() => setLevelUp(null)} />
+      <XpPop pop={xpPop} />
+
       {/* Milestone toast */}
       {milestone && (
         <div role="status" className="fixed top-20 left-1/2 z-50 animate-toast bg-ink text-white text-sm font-semibold px-5 py-3 rounded-xl shadow-lift flex items-center gap-2 max-w-[92vw]">
@@ -844,8 +975,8 @@ export default function Dashboard() {
               value={loggedToday ? 'Done' : '0 / 1'} sub="Log one prospect" />
             <HeroStat label="Streak" icon="flame"
               value={`${weeklyStreak} wk${weeklyStreak === 1 ? '' : 's'}`} sub={weeklyStreak ? 'Active weeks in a row' : 'Log one to start'} />
-            <HeroStat label="Rank" emoji={rank.emoji}
-              value={rank.label} sub={nextRank ? `${nextRank.min - prospectCount} to ${nextRank.label}` : 'Top rank'} />
+            <HeroStat label="Level" emoji={level.emoji}
+              value={`Level ${level.number}`} sub={level.next ? `${level.toNext} XP to ${level.next.title}` : level.title} />
           </div>
         </div>
         {countdown && (
@@ -891,6 +1022,8 @@ export default function Dashboard() {
         </section>
       )}
 
+      <SeasonPass xp={xp} level={level} missions={missions} perfect={perfect} loading={loadingData} />
+
       <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_340px] lg:grid-rows-[auto_1fr] gap-5 lg:gap-6 items-start">
 
         {/* Today: the follow-ups worth doing now */}
@@ -924,22 +1057,52 @@ export default function Dashboard() {
           ) : (
             <ul className="divide-y divide-gray-100">
               {todayQueue.slice(0, 5).map(({ prospect, days, rule }) => (
-                <li key={prospect.prospect_id} className="flex items-center gap-3 px-5 sm:px-6 py-3">
-                  <div className="w-8 h-8 rounded-full bg-crimson-50 text-crimson flex items-center justify-center shrink-0">
-                    <span className="text-[11px] font-bold">{initialsOf(prospect.latest.contact_name)}</span>
+                <li key={prospect.prospect_id} className="px-5 sm:px-6 py-3">
+                  <div className="flex items-center gap-3">
+                    <div className="w-8 h-8 rounded-full bg-crimson-50 text-crimson flex items-center justify-center shrink-0">
+                      <span className="text-[11px] font-bold">{initialsOf(prospect.latest.contact_name)}</span>
+                    </div>
+                    <p className="flex-1 min-w-0 text-sm text-ink-soft">
+                      {rule.say(String(prospect.latest.contact_name || '').split(' ')[0], days)}
+                    </p>
+                    <div className="flex gap-1.5 shrink-0">
+                      {(prospect.latest.student_phone || prospect.latest.parent_phone) && (
+                        <a className="btn-soft" href={smsLink(prospect.latest.student_phone || prospect.latest.parent_phone, followUpText(prospect.latest))}
+                          title="Text them (message filled in)" aria-label="Text">
+                          <Icon name="phone" className="w-3.5 h-3.5" />
+                        </a>
+                      )}
+                      {(prospect.latest.student_email || prospect.latest.parent_email) && (
+                        <button className="btn-soft" onClick={() => handleEmailFollowUp(prospect)} title="Email (opens Gmail)" aria-label="Email">
+                          <Icon name="mail" className="w-3.5 h-3.5" />
+                        </button>
+                      )}
+                    </div>
                   </div>
-                  <p className="flex-1 min-w-0 text-sm text-ink-soft">
-                    {rule.say(String(prospect.latest.contact_name || '').split(' ')[0], days)}
-                  </p>
-                  <div className="flex gap-1.5 shrink-0">
-                    {(prospect.latest.student_email || prospect.latest.parent_email) && (
-                      <button className="btn-soft" onClick={() => handleEmailFollowUp(prospect)} title="Email (opens Gmail)" aria-label="Email">
-                        <Icon name="mail" className="w-3.5 h-3.5" />
-                      </button>
+                  {/* One tap logs it: no form */}
+                  <div className="flex flex-wrap items-center gap-1.5 mt-2 pl-11">
+                    <span className="text-[11px] text-ink-muted mr-0.5">Done? Log it:</span>
+                    <QuickChip busy={quickBusy === prospect.prospect_id + prospect.latest.status}
+                      onClick={() => quickLog(prospect, prospect.latest.status, 'Followed up')}>
+                      Followed up <span className="text-gold-dark font-semibold">+5</span>
+                    </QuickChip>
+                    {prospect.latest.status !== 'Interested' && prospect.latest.status !== 'Connected with Ascend Admin' && (
+                      <QuickChip busy={quickBusy === prospect.prospect_id + 'Interested'} tone="good"
+                        onClick={() => quickLog(prospect, 'Interested', 'Said they\'re interested')}>
+                        They're interested <span className="font-semibold">🙌</span>
+                      </QuickChip>
                     )}
-                    <button className="btn-soft" onClick={() => jumpToFollowUp(prospect)}>
-                      <Icon name="reply" className="w-3.5 h-3.5" /><span className="hidden sm:inline">Log</span>
-                    </button>
+                    {prospect.latest.status === 'Interested' && (
+                      <QuickChip busy={quickBusy === prospect.prospect_id + 'Connected with Ascend Admin'} tone="good"
+                        onClick={() => quickLog(prospect, 'Connected with Ascend Admin', 'Handed off to Ascend')}>
+                        Handed off to Ascend <span className="font-semibold">🤝</span>
+                      </QuickChip>
+                    )}
+                    <QuickChip busy={quickBusy === prospect.prospect_id + 'Not Interested'} muted
+                      onClick={() => quickLog(prospect, 'Not Interested', 'Not this year')}>
+                      Not this year
+                    </QuickChip>
+                    <button className="text-[11px] font-medium text-ink-muted hover:text-crimson px-1.5" onClick={() => jumpToFollowUp(prospect)}>More…</button>
                   </div>
                 </li>
               ))}
@@ -1175,6 +1338,21 @@ export default function Dashboard() {
                         )}
                         <button onClick={() => setConfirmDelete({ prospect_id, name: latest.contact_name })} className="btn-outline px-3 py-2 text-ink-muted" aria-label="Delete prospect"><Icon name="trash" className="w-4 h-4" /></button>
                       </div>
+
+                      {/* Into the tools coaches already use: a text with the
+                          message filled in, a Google Calendar reminder */}
+                      {!INACTIVE_STATUSES.includes(latest.status) && (
+                        <div className="flex flex-wrap gap-2 pt-4">
+                          {(latest.student_phone || latest.parent_phone) && (
+                            <a href={smsLink(latest.student_phone || latest.parent_phone, followUpText(latest))}
+                              className="btn-soft"><Icon name="phone" className="w-3.5 h-3.5" />Text {latest.student_phone ? 'them' : 'the parent'}</a>
+                          )}
+                          <a href={reminderLink(prospect)} target="_blank" rel="noreferrer" className="btn-soft"
+                            title="Adds an all-day reminder to your Google Calendar">
+                            <Icon name="calendar" className="w-3.5 h-3.5" />Remind me
+                          </a>
+                        </div>
+                      )}
 
                       {/* Contact details card */}
                       {(latest.student_email || latest.student_phone || latest.parent_name || latest.parent_email || latest.parent_phone) && (
@@ -1500,7 +1678,14 @@ export default function Dashboard() {
                         <span className="num text-xs font-semibold text-ink w-14 shrink-0 pt-0.5">
                           {new Date(`${k.date}T12:00:00`).toLocaleDateString('en-US', { month: 'short', day: 'numeric' })}
                         </span>
-                        <span className="min-w-0">{k.label}</span>
+                        <span className="min-w-0 flex-1">{k.label}</span>
+                        {!past && (
+                          <a href={gcalLink({ title: `Ascend: ${k.label}`, details: 'From the Ascend coach portal.', date: k.date })}
+                            target="_blank" rel="noreferrer" className="text-ink-muted hover:text-crimson shrink-0 pt-0.5"
+                            title="Add to Google Calendar" aria-label={`Add ${k.label} to Google Calendar`}>
+                            <Icon name="calendar" className="w-3.5 h-3.5" />
+                          </a>
+                        )}
                       </li>
                     );
                   })}
@@ -1543,28 +1728,45 @@ export default function Dashboard() {
           </section>
           )}
 
-          {/* Team board: effort, top three and your neighbours */}
+          {/* Team board: this week's race, or the season by XP */}
           {team.size > 1 && (
             <section className="card p-5">
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-2">
                 <p className="eyebrow">Team board</p>
-                <span className="text-[11px] text-ink-muted">by outreach logged</span>
+                <div className="inline-flex rounded-lg bg-paper p-0.5 ring-1 ring-inset ring-black/[0.06]" role="tablist">
+                  {[['week', 'This week'], ['season', 'Season']].map(([k, label]) => (
+                    <button key={k} role="tab" aria-selected={boardView === k} onClick={() => setBoardView(k)}
+                      className={`px-2.5 py-1 rounded-md text-[11px] font-semibold transition-colors ${boardView === k ? 'bg-white text-ink shadow-card' : 'text-ink-muted hover:text-ink'}`}>
+                      {label}
+                    </button>
+                  ))}
+                </div>
               </div>
               <ol className="mt-3 space-y-1">
                 {team.rows.map((r) => r.gap ? (
                   <li key={r.key} className="text-center text-gray-300 text-xs leading-3 select-none" aria-hidden="true">···</li>
                 ) : (
                   <li key={r.key} className={`flex items-center gap-3 px-2.5 py-2 rounded-lg ${r.me ? 'bg-crimson-50 ring-1 ring-inset ring-crimson-100' : ''}`}>
-                    <span className={`w-5 text-center num text-sm font-semibold ${r.place <= 3 ? 'text-ink' : 'text-ink-muted'}`}>{r.place}</span>
+                    <span className={`w-5 text-center num text-sm font-semibold ${r.place <= 3 ? 'text-ink' : 'text-ink-muted'}`}>
+                      {r.place <= 3 && (boardView === 'season' ? r.xp > 0 : r.week > 0) ? ['🥇', '🥈', '🥉'][r.place - 1] : r.place}
+                    </span>
+                    <span className="text-base leading-none" title={r.lvl.title} aria-hidden="true">{r.lvl.emoji}</span>
                     <span className={`flex-1 min-w-0 text-sm truncate ${r.me ? 'font-semibold text-ink' : 'text-ink-soft'}`}>
                       {r.me ? 'You' : shortName(r.first_name, r.last_name)}
                     </span>
-                    <span className="text-xs text-ink-muted tabular-nums">{r.outreach_count ?? 0} logged</span>
+                    <span className="text-xs text-ink-muted tabular-nums">
+                      {boardView === 'week' ? `${r.week} action${r.week === 1 ? '' : 's'}` : `${r.xp.toLocaleString()} XP`}
+                    </span>
                   </li>
                 ))}
               </ol>
+              <p className="text-[11px] text-ink-muted mt-3">
+                {boardView === 'week' ? 'Everyone starts at zero on Monday.' : 'XP from everything you log, plus enrollments with your code.'}
+              </p>
             </section>
           )}
+
+          <ActivityHeatmap byDay={byDay} />
 
           {/* Badges */}
           {!loadingData && (
@@ -1599,6 +1801,22 @@ export default function Dashboard() {
               )}
             </section>
           )}
+
+          {/* Ask for help (the box itself lives in Layout) */}
+          <section className="card p-5">
+            <div className="flex items-start gap-3">
+              <span className="w-9 h-9 rounded-full bg-navy-50 text-navy flex items-center justify-center shrink-0">
+                <Icon name="help" className="w-4 h-4" />
+              </span>
+              <div className="min-w-0">
+                <p className="font-semibold text-ink text-sm">Stuck on something?</p>
+                <p className="text-xs text-ink-muted mt-0.5 leading-relaxed">A family's question, camp details, your code. Ask, and Aditya replies to your email.</p>
+              </div>
+            </div>
+            <button onClick={() => window.dispatchEvent(new Event('portal:help'))} className="btn-outline w-full mt-3 py-2 text-sm">
+              <Icon name="help" className="w-4 h-4" />Ask for help
+            </button>
+          </section>
         </aside>
       </div>
 
@@ -1649,6 +1867,18 @@ export default function Dashboard() {
         <Icon name="plus" className="w-6 h-6" strokeWidth={2.5} />
       </button>
     </Layout>
+  );
+}
+
+function QuickChip({ children, onClick, busy, tone, muted }) {
+  return (
+    <button type="button" onClick={onClick} disabled={busy}
+      className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-medium ring-1 ring-inset transition-colors disabled:opacity-50 ${
+        tone === 'good' ? 'bg-emerald-50 text-emerald-800 ring-emerald-200 hover:bg-emerald-100'
+          : muted ? 'bg-white text-ink-muted ring-gray-200 hover:ring-gray-300'
+            : 'bg-white text-ink ring-gray-200 hover:ring-crimson/40'}`}>
+      {busy ? 'Saving…' : children}
+    </button>
   );
 }
 
